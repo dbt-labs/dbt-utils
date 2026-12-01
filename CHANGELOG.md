@@ -21,6 +21,8 @@ The previous behavior was incorrect, and the new behavior is correct instead. If
 - [change the test `severity`](https://docs.getdbt.com/reference/resource-configs/severity?version=2) from `error` (default) to `warn`
 - remove/disable the test
 
+Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
+
 #### All scenarios for the `dbt_utils.equal_rowcount` generic data test
 
 | Scenario | Before | After |

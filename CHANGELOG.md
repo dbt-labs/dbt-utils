@@ -5,7 +5,7 @@
 
 ## What's Changed
 * fix `equal_rowcount` between 2 different tables by @light-le in https://github.com/dbt-labs/dbt-utils/pull/987
-* Fix: return 0 in `equal_rowcount` when both models have 0 rows by @i-125 in https://github.com/dbt-labs/dbt-utils/pull/974
+* fix: return 0 in `equal_rowcount` when both models have 0 rows by @i-125 in https://github.com/dbt-labs/dbt-utils/pull/974
 * fix: NULL-safe diff calculation in `equal_rowcount` by @sdebruyn in https://github.com/dbt-labs/dbt-utils/pull/1090
 * fix: treat NULL group keys as ordinary groups in `equal_rowcount` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1151
 * fix: fail `fewer_rows_than` when both models have 0 rows by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1144
@@ -47,14 +47,14 @@ The previous behavior was incorrect, and the new behavior is correct instead. If
 
 ## Under the hood / minor changes
 * fix(get_single_value): route 'no rows' message through log() by @panagiotis-sourilas in https://github.com/dbt-labs/dbt-utils/pull/1113
-* Fix variable name typo in haversine_distance documentation by @arijitroy003 in https://github.com/dbt-labs/dbt-utils/pull/1114
-* fix: switch Snowflake integration tests to key-pair auth by @ash2shukla in https://github.com/dbt-labs/dbt-utils/pull/1121
+* fix: variable name typo in haversine_distance documentation by @arijitroy003 in https://github.com/dbt-labs/dbt-utils/pull/1114
+* ci: switch Snowflake integration tests to key-pair auth by @ash2shukla in https://github.com/dbt-labs/dbt-utils/pull/1121
 * ci: require a label before running fork PRs by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1163
 * ci: test the PR's code rather than `main` branch by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1164
 * ci: re-enable GitHub Actions integration tests by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1155
-* fix: create `dbt_utils_test` database in `docker-compose` postgres service by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1174
-* Remove disabled `create-table-of-contents` workflow by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1181
-* Disable CircleCI in favor of GitHub Actions by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1182
+* ci: create `dbt_utils_test` database in `docker-compose` postgres service by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1174
+* ci: Remove disabled `create-table-of-contents` workflow by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1181
+* ci: Disable CircleCI in favor of GitHub Actions by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1182
 
 ## New Contributors
 * @panagiotis-sourilas made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1113

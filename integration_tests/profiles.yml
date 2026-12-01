@@ -1,5 +1,5 @@
 
-# HEY! This file is used in the dbt-utils integrations tests with CircleCI.
+# HEY! This file is used in the dbt-utils integration tests.
 # You should __NEVER__ check credentials into version control. Thanks for reading :)
 
 

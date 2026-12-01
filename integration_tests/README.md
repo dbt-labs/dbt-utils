@@ -70,7 +70,7 @@ pip install --pre dbt-postgres -r dev-requirements.txt
 
 ### Run the integration tests
 
-To run all the integration tests on your local machine like they will get run in the CI (using CircleCI):
+To run all the integration tests on your local machine like they will get run in the CI (using GitHub Actions):
 
 ```shell
 make test target=postgres

@@ -1,5 +1,69 @@
 # Unreleased
-**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.1...main
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.2...main
+
+# dbt utils v1.4.2
+
+## What's Changed
+* fix `equal_rowcount` between 2 different tables by @light-le in https://github.com/dbt-labs/dbt-utils/pull/987
+* Fix: return 0 in `equal_rowcount` when both models have 0 rows by @i-125 in https://github.com/dbt-labs/dbt-utils/pull/974
+* fix: NULL-safe diff calculation in `equal_rowcount` by @sdebruyn in https://github.com/dbt-labs/dbt-utils/pull/1090
+* fix: treat NULL group keys as ordinary groups in `equal_rowcount` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1151
+* fix: fail `fewer_rows_than` when both models have 0 rows by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1144
+* fix: show 0 instead of NULL in `fewer_rows_than` count columns for unmatched groups by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1146
+* fix: treat NULL group keys as ordinary groups in `fewer_rows_than` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1152
+
+### Bug fixes for data tests
+
+This release causes some scenarios for the `equal_rowcount` and `equal_rowcount ` generic data tests that previously passed ✅ to fail ❌ instead.
+
+The previous behavior was incorrect, and the new behavior is correct instead. If this test starts failing for people, their options are to:
+- change the underlying data
+- [change the test `severity`](https://docs.getdbt.com/reference/resource-configs/severity?version=2) from `error` (default) to `warn`
+- remove/disable the test
+
+#### All scenarios for the `dbt_utils.equal_rowcount` generic data test
+
+| Scenario | Before | After |
+|---|---|---|
+| `equal_rowcount`, groups only in one model (disjoint) | ✅ | ❌ |
+| `equal_rowcount`, no groups, other model empty | ✅ | ❌ |
+| `equal_rowcount`, `NULL` group key in both models with different counts | ✅ | ❌ |
+| `equal_rowcount`, `NULL` group key in only one model | ✅ | ❌ |
+| `equal_rowcount`, both models empty | error | ✅ |
+| `equal_rowcount`, `NULL` group key in both models with equal counts | ✅ | ✅ |
+
+
+#### All scenarios for the `dbt_utils.fewer_rows_than` generic data test
+
+| Scenario | Before | After |
+|---|---|---|
+| `fewer_rows_than`, ours has a group the other model lacks | ✅ | ❌ |
+| `fewer_rows_than`, no groups, ours has rows, other model empty | ✅ | ❌ |
+| `fewer_rows_than`, `NULL` group key in both models with equal counts | ✅ | ❌ |
+| `fewer_rows_than`, `NULL` group key in our model only | ✅ | ❌ |
+| `fewer_rows_than`, both models empty | error | ❌ |
+| `fewer_rows_than`, no groups, ours empty, other has rows | ✅ | ✅ |
+| `fewer_rows_than`, `NULL` group key in both models, ours has fewer rows | ✅ | ✅ |
+
+## Under the hood / minor changes
+* fix(get_single_value): route 'no rows' message through log() by @panagiotis-sourilas in https://github.com/dbt-labs/dbt-utils/pull/1113
+* Fix variable name typo in haversine_distance documentation by @arijitroy003 in https://github.com/dbt-labs/dbt-utils/pull/1114
+* fix: switch Snowflake integration tests to key-pair auth by @ash2shukla in https://github.com/dbt-labs/dbt-utils/pull/1121
+* ci: require a label before running fork PRs by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1163
+* ci: test the PR's code rather than `main` branch by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1164
+* ci: re-enable GitHub Actions integration tests by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1155
+* fix: create `dbt_utils_test` database in `docker-compose` postgres service by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1174
+* Remove disabled `create-table-of-contents` workflow by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1181
+* Disable CircleCI in favor of GitHub Actions by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1182
+
+## New Contributors
+* @panagiotis-sourilas made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1113
+* @arijitroy003 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1114
+* @ash2shukla made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1121
+* @light-le made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/987
+* @i-125 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/974
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.1...1.4.2
 
 # dbt utils v1.4.1
 

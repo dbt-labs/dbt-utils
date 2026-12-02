@@ -91,7 +91,9 @@ You don't need to worry about which `dbt-utils` version your change will go into
 
 A `dbt-utils` maintainer will review your PR. They may suggest code revision for style or clarity, or request that you add unit or integration test(s). These are good things! We believe that, with a little bit of help, anyone can contribute high-quality code.
 
-Automated tests run via GitHub Actions. If you're a first-time contributor, all tests (including code checks and unit tests) will require a maintainer to approve. Changes in the `dbt-utils` repository trigger integration tests.
+Automated tests run via GitHub Actions. Changes in the `dbt-utils` repository trigger integration tests.
+
+**If you open your PR from a fork,** CI does not run automatically. The `check-run-approval` check fails with "does not have the label. No CI will be run." This is expected. CI runs with warehouse credentials, so a maintainer reads your changes first and then adds the `ci:approve-public-fork-ci` label to start the tests. If you push more commits, the label is removed and a maintainer needs to re-approve. See [Approving CI for fork PRs](.github/workflows/README.md#approving-ci-for-fork-prs) for details.
 
 **Note:** CI runs use the workflow file from `main`, not from your PR. If your PR edits `.github/workflows/ci.yml`, those edits are not exercised until after merge. See [.github/workflows/README.md](.github/workflows/README.md) for how to test them beforehand.
 

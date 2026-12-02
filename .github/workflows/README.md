@@ -1,4 +1,39 @@
-# Testing CI changes
+# CI for pull requests
+
+## Approving CI for fork PRs
+
+CI on a fork PR does not run until a maintainer adds the `ci:approve-public-fork-ci` label. PRs from branches in this repo need nothing.
+
+### Why
+
+CI runs with warehouse credentials. A fork PR could change the code to read them, so a maintainer reads the PR first.
+
+### For a maintainer
+
+1. Open the fork PR. The `check-run-approval` check fails with "does not have the label. No CI will be run." This is expected.
+2. Read the diff. Look for changes to `.github/`, `tox.ini`, `supported_adapters.env`, `dev-requirements.txt` and `integration_tests/profiles.yml`, and for macros that run unexpected SQL.
+3. Add the `ci:approve-public-fork-ci` label. The tests start and check out the PR's latest commit.
+4. If the contributor pushes again, the label is removed and CI does not run. Read the new changes and re-add the label.
+
+### What to expect
+
+| Event | Result |
+| --- | --- |
+| Same-repo PR opened or updated | Tests run |
+| Fork PR opened, reopened or updated, no label | Gate fails, tests skipped |
+| Label added to fork PR | Tests run on the current head |
+| Push to a labeled fork PR | Label removed, gate fails, tests skipped |
+| Push to a fork PR that races a label add | The run started by the label still tests the commit that was current when the label was added |
+| Any other label added | Nothing runs (both jobs skipped) |
+
+The gate was added in #1159. Behavior was verified on 2026-11-25 (see #1161) and 2026-12-02 (any other label, using a throwaway same-repo PR).
+
+### Notes for agents
+
+- Don't add the label to a PR without being asked. It releases secrets to that PR's code.
+- To test a fork PR's workflow-file changes, use `workflow_dispatch` on a same-repo branch. See [Testing CI changes](#testing-ci-changes).
+
+## Testing CI changes
 
 The integration tests live in [`ci.yml`](ci.yml) ("Package Integration Tests"). It runs on:
 
@@ -6,7 +41,7 @@ The integration tests live in [`ci.yml`](ci.yml) ("Package Integration Tests"). 
 - `push` to `main`
 - `workflow_dispatch` (manual)
 
-## Why a PR can't test its own `ci.yml`
+### Why a PR can't test its own `ci.yml`
 
 `pull_request_target` always uses the **workflow file from the base branch (`main`)**, not from the PR. We use it so that PRs from forks can access the warehouse secrets.
 
@@ -19,7 +54,7 @@ So the workflow file itself is the one thing a PR run does not test:
 
 A green check on a PR that edits `ci.yml` says nothing about those edits.
 
-## Testing a `ci.yml` change before merging
+### Testing a `ci.yml` change before merging
 
 Use `workflow_dispatch` on a branch in `dbt-labs/dbt-utils`:
 
@@ -38,17 +73,15 @@ Limits of this approach:
 
 When you open the PR, say what the dispatch run covered and what it didn't.
 
-### What didn't work
+#### What didn't work
 
 Opening a throwaway PR against a temporary base branch that contains the new `ci.yml` did not start a `pull_request_target` run. The cause is unknown, so don't rely on this approach.
 
-## Verifying after merge
+### Verifying after merge
 
 The `pull_request_target` behavior can only be fully checked once the change is on `main`. As of 2026-11-25 this was verified to work:
 
 - A same-repo PR checks out the PR head, not `main`.
-- A fork PR without the `ci:approve-public-fork-ci` label fails the `check-run-approval` job and skips the tests.
-- Adding the label to a fork PR starts the tests, which check out the fork PR's head.
-- Pushing new commits to a fork PR removes the label, so the gate fails again and no tests run until a maintainer re-applies it.
+- Every row of the [What to expect](#what-to-expect) table behaves as listed.
 
 Re-run this checklist after any change to the triggers, the label gate, or the `ref` input.

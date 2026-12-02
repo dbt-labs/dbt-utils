@@ -1132,6 +1132,14 @@ This macro implements a cross-database way to generate a hashed surrogate key us
 {{ dbt_utils.generate_surrogate_key(['field_a', 'field_b'[,...]]) }}
 ```
 
+The list accepts SQL expressions, including literals. To include a static value, add a string literal using the cross-database [`dbt.string_literal`](https://docs.getdbt.com/reference/dbt-jinja-functions/cross-database-macros#string_literal) macro:
+
+```sql
+{{ dbt_utils.generate_surrogate_key(['parent.id', dbt.string_literal('monthly-sales')]) }} as new_id
+```
+
+`dbt.string_literal` wraps the value in the correct string delimiter for your database, so the value is treated as a constant rather than as a column name or other SQL. Make sure the string doesn't contain the delimiter, or escape it. For a numeric constant, use its SQL expression as a string, for example `['parent.id', '42']`.
+
 A precursor to this macro, `surrogate_key()`, treated nulls and blanks strings the same. If you need to enable this incorrect behaviour for backward compatibility reasons, add the following variable to your `dbt_project.yml`: 
 
 ```yaml

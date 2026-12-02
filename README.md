@@ -1481,6 +1481,8 @@ In dbt_utils v1.0, this materialization moved to the [experimental features repo
 
 If you use Postgres, Redshift, Snowflake, or BigQuery, this likely does not apply to you.
 
+Using a different adapter? See [Using `dbt_utils` with community-supported adapters](docs/adapter-support.md) for how to find, configure, and publish adapter-specific implementations.
+
 [`adapter.dispatch()`](https://docs.getdbt.com/reference/dbt-jinja-functions/adapter#dispatch) provides a reliable way to define different implementations of the same macro across different databases.
 
 In `dbt_project.yml`, you can define a project-level `dispatch` config that enables an "override" setting for all dispatched macros. When dbt searches for implementations of a macro in the `dbt_utils` namespace, it will search through your list of packages instead of just looking in the `dbt_utils` package.

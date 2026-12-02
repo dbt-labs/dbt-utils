@@ -93,4 +93,6 @@ A `dbt-utils` maintainer will review your PR. They may suggest code revision for
 
 Automated tests run via GitHub Actions. If you're a first-time contributor, all tests (including code checks and unit tests) will require a maintainer to approve. Changes in the `dbt-utils` repository trigger integration tests.
 
+**Note:** CI runs use the workflow file from `main`, not from your PR. If your PR edits `.github/workflows/ci.yml`, those edits are not exercised until after merge. See [.github/workflows/README.md](.github/workflows/README.md) for how to test them beforehand.
+
 Once all tests are passing and your PR has been approved, a `dbt-utils` maintainer will merge your changes into the active development branch. And that's it! Happy developing :tada:

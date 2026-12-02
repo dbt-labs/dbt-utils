@@ -55,7 +55,6 @@ These are the tools used in `dbt-utils` development and testing:
 - [`make`](https://users.cs.duke.edu/~ola/courses/programming/Makefiles/Makefiles.html) to run multiple setup or test steps in combination. Don't worry too much, nobody _really_ understands how `make` works, and our Makefile aims to be super simple.
 - [GitHub Actions](https://docs.github.com/en/actions) for automating tests and checks, once a PR is pushed to the `dbt-utils` repository
 
-
 A deep understanding of these tools in not required to effectively contribute to `dbt-utils`, but we recommend checking out the attached documentation if you're interested in learning more about each one.
 
 ### Installing dependencies

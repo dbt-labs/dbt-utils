@@ -57,6 +57,13 @@ These are the tools used in `dbt-utils` development and testing:
 
 A deep understanding of these tools in not required to effectively contribute to `dbt-utils`, but we recommend checking out the attached documentation if you're interested in learning more about each one.
 
+### Installing dependencies
+
+Create a Python virtual environment containing the development dependencies with `make dev`:
+
+```shell
+make dev target=postgres
+
 ## Implementation guidelines
 
 Ensure that changes will work on "non-core" adapters by:

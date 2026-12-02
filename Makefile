@@ -1,12 +1,23 @@
 .DEFAULT_GOAL:=help
 
+# `test` and `dev` need `target=<adapter>` (e.g. `make dev target=postgres`)
+define require_target
+	@if [ -z "$(target)" ]; then \
+		echo "ERROR: 'target' is required, e.g. 'make $(1) target=postgres'."; \
+		echo "       Valid targets: postgres, redshift, snowflake, bigquery (see dev-requirements.txt)."; \
+		exit 1; \
+	fi
+endef
+
 .PHONY: test
-test: ## Run the integration tests.
+test: ## Run the integration tests (requires target=<adapter>).
+	$(call require_target,test)
 	@\
 	tox -e dbt_integration_$(target)
 
 .PHONY: dev
-dev: ## Installs dbt-* packages in develop mode along with development dependencies.
+dev: ## Installs dbt-* packages in develop mode along with development dependencies (requires target=<adapter>).
+	$(call require_target,dev)
 	@\
     echo "Install dbt-$(target)..."; \
     pip install --upgrade pip setuptools; \

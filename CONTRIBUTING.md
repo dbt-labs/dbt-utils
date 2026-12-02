@@ -55,6 +55,16 @@ These are the tools used in `dbt-utils` development and testing:
 - [`make`](https://users.cs.duke.edu/~ola/courses/programming/Makefiles/Makefiles.html) to run multiple setup or test steps in combination. Don't worry too much, nobody _really_ understands how `make` works, and our Makefile aims to be super simple.
 - [GitHub Actions](https://docs.github.com/en/actions) for automating tests and checks, once a PR is pushed to the `dbt-utils` repository
 
+### Installing dependencies
+
+Create and activate a Python virtual environment, then install `dbt-core`, an adapter, and the development dependencies with `make dev`. It requires a `target` argument, which is the name of the adapter to install (the part after `dbt-`):
+
+```shell
+make dev target=postgres
+```
+
+Without `target`, the install fails. `target` can be `postgres`, `redshift`, `snowflake`, or `bigquery`. Note that `dev-requirements.txt` already pins every supported adapter, so `target` mainly determines which `dbt-<target>` package is installed first. `make test` also needs the same `target` argument. See [integration_tests/README.md](integration_tests/README.md) for details on running the tests.
+
 A deep understanding of these tools in not required to effectively contribute to `dbt-utils`, but we recommend checking out the attached documentation if you're interested in learning more about each one.
 
 ## Implementation guidelines

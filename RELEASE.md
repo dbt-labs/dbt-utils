@@ -20,7 +20,3 @@ There's a few scenarios that might prompt a release:
     - This will automatically create an "Assets" section containing:
         - Source code (zip)
         - Source code (tar.gz)
-
-## Post-release
-
-1. Create a custom post in the `#package-ecosystem` channel in “The Community Slack” using the content from the tagged release notes (but replace GitHub handles with Slack handles) ([example](https://getdbt.slack.com/archives/CU4MRJ7QB/p1649372590957309))

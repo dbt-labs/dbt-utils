@@ -14,6 +14,11 @@ Overrides work through [`adapter.dispatch`](https://docs.getdbt.com/reference/db
 
 Overrides can also live in your own project (see [Dispatch macros](../README.md#dispatch-macros)).
 
+Examples (pinned to commits):
+- Shim: [`tsql-utils` README](https://github.com/dbt-msft/tsql-utils/blob/0456db8330d37f00239607abf4b01fac464aaca9/README.md)
+- Bundled with `dbt-sqlserver`: [README](https://github.com/dbt-msft/dbt-sqlserver/blob/8c4cf1be2199ddf71dc1f4bc0fc2d29d5a17c037/README.md)
+- Bundled with `dbt-fabric`: [`dbt-utils` page](https://github.com/sdebruyn/dbt-fabric/blob/288a32bf0828ce9ad28728e71ef82ad88ba39f02/docs/packages/dbt-utils.md)
+
 ## For users
 
 1. **Try `dbt_utils` as-is.** Many macros work without an override.

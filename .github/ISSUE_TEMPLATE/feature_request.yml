@@ -1,0 +1,49 @@
+name: 🎉 Feature request
+description: Suggest an idea for this package
+title: "[Feature] <title>"
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this feature request! Your contributions help improve dbt-utils for the entire community.
+  - type: checkboxes
+    attributes:
+      label: Is this your first time submitting a feature request?
+      description: Please search existing issues to see if this feature has already been requested.
+      options:
+        - label: I have searched the existing issues, and I could not find an existing issue for this feature
+          required: true
+  - type: textarea
+    attributes:
+      label: Describe the feature
+      description: A clear and concise description of what you want to happen.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Describe alternatives you've considered
+      description: A clear and concise description of any alternative solutions or features you've considered.
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: Additional context
+      description: Is this feature database-specific? Which database(s) is/are relevant? Please include any other relevant context here.
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: Who will this benefit?
+      description: What kind of use case will this feature be useful for? Please be specific and provide examples, this will help us prioritize properly.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Are you interested in contributing this feature?
+      description: Let us know if you want to contribute the feature, and whether you would need a hand getting started.
+      options:
+        - label: Yes.
+        - label: Yes, but I will need assistance.
+        - label: No.

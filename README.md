@@ -1481,6 +1481,8 @@ In dbt_utils v1.0, this materialization moved to the [experimental features repo
 
 If you use Postgres, Redshift, Snowflake, or BigQuery, this likely does not apply to you.
 
+Using a different adapter? See [Using `dbt_utils` with community-supported adapters](docs/adapter-support.md) for how to find, configure, and publish adapter-specific implementations.
+
 [`adapter.dispatch()`](https://docs.getdbt.com/reference/dbt-jinja-functions/adapter#dispatch) provides a reliable way to define different implementations of the same macro across different databases.
 
 In `dbt_project.yml`, you can define a project-level `dispatch` config that enables an "override" setting for all dispatched macros. When dbt searches for implementations of a macro in the `dbt_utils` namespace, it will search through your list of packages instead of just looking in the `dbt_utils` package.
@@ -1491,9 +1493,10 @@ Set the config in `dbt_project.yml`:
 dispatch:
   - macro_namespace: dbt_utils
     search_order:
-      - first_package_to_search    # likely the name of your root project
-      - second_package_to_search   # could be a "shim" package, such as spark_utils
-      - dbt_utils                  # always include dbt_utils as the last place to search
+      - my_project         # name of your root project, i.e., `name` in dbt_project.yml
+      - dbt                # overrides bundled with the adapter
+      - spark_utils        # shim package
+      - dbt_utils          # default implementations
 ```
 
 If overriding a dispatched macro with a custom implementation in your own project's `macros/` directory, you must name your custom macro with a prefix: either `default__` (note the two underscores), or the name of your adapter followed by two underscores. For example, if you're running on Postgres and wish to override the behavior of `dbt_utils.safe_add` (such that other macros will use your version instead), you can do this by defining a macro called either `default__safe_add` or `postgres__safe_add`.
@@ -1501,10 +1504,12 @@ If overriding a dispatched macro with a custom implementation in your own projec
 Let's say we have the config defined above, and we're running on Spark. When dbt goes to dispatch `dbt_utils.safe_add`, it will search for macros the following in order:
 
 ```
-first_package_to_search.spark__safe_add
-first_package_to_search.default__safe_add
-second_package_to_search.spark__safe_add
-second_package_to_search.default__safe_add
+my_project.spark__safe_add
+my_project.default__safe_add
+dbt.spark__safe_add
+dbt.default__safe_add
+spark_utils.spark__safe_add
+spark_utils.default__safe_add
 dbt_utils.spark__safe_add
 dbt_utils.default__safe_add
 ```

@@ -104,6 +104,37 @@ Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
 
 **Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.2...1.3.3
 
+# dbt utils v1.3.2
+
+## What's Changed
+* Chore: Postgresql and Python version bumps for integration tests by @stektron in https://github.com/dbt-labs/dbt-utils/pull/1045
+* Update `get_filtered_columns_in_relation` to return empty list in parsing mode by @katieclaiborne-duet in https://github.com/dbt-labs/dbt-utils/pull/1055
+* Pin GitHub Actions to specific SHAs (2 actions in 1 files) by @ddk-dbt in https://github.com/dbt-labs/dbt-utils/pull/1056
+* Update require version to include 2.x by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1057
+
+## New Contributors
+* @stektron made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1045
+* @ddk-dbt made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1056
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.1...1.3.2
+
+# dbt utils v1.3.1
+
+## What's Changed
+* Convert tox tests to central workflow by @emmyoop in https://github.com/dbt-labs/dbt-utils/pull/947
+* Trigger CI off `pull_request_target` so workflow runs in the context of the base branch by @emmyoop in https://github.com/dbt-labs/dbt-utils/pull/970
+* Update `dev-requirements.txt` to use the `dbt-adapters` monorepo by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/991
+* Update example for `unique` data test with concatenation of column names by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/995
+* Update `CODEOWNERS` file by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/998
+* Update README with changes to arguments by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1035
+* Replace ordinal with column name for `date_spine` by @itsmeamitesh01 in https://github.com/dbt-labs/dbt-utils/pull/1040
+* Fix logic to not reset the variable - Fusion impact by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1043
+
+## New Contributors
+* @itsmeamitesh01 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1040
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.0...1.3.1
+
 # dbt utils v1.3.0
 
 ## What's Changed
@@ -287,6 +318,13 @@ The full migration guide is at https://docs.getdbt.com/guides/migration/versions
 - [@zachoj10](https://github.com/zachoj10) (#692)
 - [@miles170](https://github.com/miles170)
 - [@emilyriederer](https://github.com/emilyriederer)
+
+# dbt-utils 0.9.6
+
+Replace reference to `dbt_utils.escape_single_quotes` with `dbt.escape_single_quotes` in `pivot` macro
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.9.5...0.9.6
+
 # 0.9.5
 ## Fixes
 - Stop showing cross-db deprecation warnings for macros who have already been migrated ([#725](https://github.com/dbt-labs/dbt-utils/pull/725))
@@ -489,6 +527,18 @@ After:
 
 ## Contributors:
 - [codigo-ergo-sum](https://github.com/codigo-ergo-sum) (#430)
+
+# dbt-utils 0.7.6
+
+🚨 This is a compatibility release in preparation for dbt-core v1.0.0 (🎉). Projects using dbt-utils 0.7.6 with dbt-core v1.0.x can expect to see a deprecation warning. This will be resolved in dbt_utils v0.8.0.
+
+Another day, another release!
+
+## Under the hood
+
+- Change `require-dbt-version` to have an upper bound of `1.1.0`, so that all patches in the 1.0.x family are compatible with this release until people are ready to fully upgrade to dbt utils 0.8.0.
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.7.5...0.7.6
 
 # dbt-utils 0.7.5
 🚨 This is a compatibility release in preparation for `dbt-core` v1.0.0 (🎉). Projects using dbt-utils 0.7.4 with dbt-core v1.0.0 can expect to see a deprecation warning. This will be resolved in dbt_utils v0.8.0.

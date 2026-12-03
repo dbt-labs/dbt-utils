@@ -178,7 +178,7 @@ Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
 
 **Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.2.0...1.3.0
 
-## 1.2.1
+# dbt utils v1.2.1
 
 ## Fixes
 - Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
@@ -230,7 +230,7 @@ Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
 
 **Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.1.1...1.2.0
 
-## 1.1.2
+# dbt utils v1.1.2
 
 ## Fixes
 - Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
@@ -272,7 +272,7 @@ Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
 * @dchess made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/748
 * @Harmuth94 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/769
 
-## 1.0.1
+# dbt utils v1.0.1
 
 ## Fixes
 - Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
@@ -319,6 +319,14 @@ The full migration guide is at https://docs.getdbt.com/guides/migration/versions
 - [@miles170](https://github.com/miles170)
 - [@emilyriederer](https://github.com/emilyriederer)
 
+# dbt-utils 0.9.7
+
+## Fixes
+- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
+- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.9.6...0.9.7
+
 # dbt-utils 0.9.6
 
 Replace reference to `dbt_utils.escape_single_quotes` with `dbt.escape_single_quotes` in `pivot` macro
@@ -328,14 +336,6 @@ Replace reference to `dbt_utils.escape_single_quotes` with `dbt.escape_single_qu
 # 0.9.5
 ## Fixes
 - Stop showing cross-db deprecation warnings for macros who have already been migrated ([#725](https://github.com/dbt-labs/dbt-utils/pull/725))
-
-## 0.9.7
-
-## Fixes
-- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
-- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
-
-**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.9.6...0.9.7
 
 ## 0.9.3 and 0.9.4
 Rolled back due to accidental incompatibilities

@@ -31,21 +31,27 @@ Overrides can also live in your own project (see [Dispatch macros](../README.md#
    # Route 1: shim package
    dispatch:
      - macro_namespace: dbt_utils
-       search_order: [my_project, my_adapter_utils, dbt_utils]
+       search_order:
+         - my_project        # name in dbt_project.yml
+         - my_adapter_utils  # shim package
+         - dbt_utils         # last resort
 
    # Route 2: overrides bundled with the adapter
    dispatch:
      - macro_namespace: dbt_utils
-       search_order: [my_project, dbt, dbt_utils]
+       search_order:
+         - my_project        # name in dbt_project.yml
+         - dbt               # overrides bundled with the adapter
+         - dbt_utils         # last resort
 
    # Routes 1 and 2 combined
    dispatch:
      - macro_namespace: dbt_utils
        search_order:
-         - my_project       # name in dbt_project.yml
-         - dbt              # overrides bundled with the adapter
-         - my_adapter_utils # shim package
-         - dbt_utils        # last resort
+         - my_project        # name in dbt_project.yml
+         - dbt               # overrides bundled with the adapter
+         - my_adapter_utils  # shim package
+         - dbt_utils         # last resort
    ```
 
    `my_project` is the `name:` of your root project. Include it first so your own overrides keep working.

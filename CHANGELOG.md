@@ -1167,14 +1167,16 @@ Thanks to @nave91 for contributing the `at_least_one` and `not_constant` schema 
 
 # dbt utils v0.0.1
 
-The GitHub release has no release notes. This is the initial release, and these are the macros it contains (taken from the contents of the `0.0.1` tag):
-
-## Features
-* Cross-database: `current_timestamp`, `dateadd`, `split_part`
-* Date/Time: `date_spine`
-* Geo: `haversine_distance`
-* Schema tests: `equality`
-* SQL helpers: `group_by`, `star`, `union_tables`
-* Web: `get_url_parameter`
+Features:
+* current_timestamp ([#16](https://github.com/fishtown-analytics/dbt-utils/pull/16))
+* dateadd ([#14](https://github.com/fishtown-analytics/dbt-utils/pull/14))
+* split_part ([#17](https://github.com/fishtown-analytics/dbt-utils/pull/17))
+* date_spine ([#14](https://github.com/fishtown-analytics/dbt-utils/pull/14))
+* haversine_distance ([#19](https://github.com/fishtown-analytics/dbt-utils/pull/19))
+* equality
+* group_by ([#7](https://github.com/fishtown-analytics/dbt-utils/pull/7))
+* star ([#9](https://github.com/fishtown-analytics/dbt-utils/pull/9))
+* union_tables
+* get_url_parameter ([#17](https://github.com/fishtown-analytics/dbt-utils/pull/17))
 
 **Release**: https://github.com/dbt-labs/dbt-utils/releases/tag/0.0.1

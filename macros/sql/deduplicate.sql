@@ -4,16 +4,11 @@
 
 {%- macro default__deduplicate(relation, partition_by, order_by) -%}
 
-    with row_numbered as (
-        select
-            _inner.*,
-            row_number() over (
-                partition by {{ partition_by }}
-                order by {{ order_by }}
-            ) as rn
-        from {{ relation }} as _inner
-    )
-
+    {#
+    -- Use a subquery rather than a CTE, so that this macro can also be
+    -- called after an existing `with` clause:
+    -- https://github.com/dbt-labs/dbt-utils/issues/642
+    #}
     select
         distinct data.*
     from {{ relation }} as data
@@ -24,7 +19,15 @@
     -- Those that do not appear to support natural joins include:
     -- SQLServer, Trino, Presto, Rockset, Athena
     #}
-    natural join row_numbered
+    natural join (
+        select
+            _inner.*,
+            row_number() over (
+                partition by {{ partition_by }}
+                order by {{ order_by }}
+            ) as rn
+        from {{ relation }} as _inner
+    ) as row_numbered
     where row_numbered.rn = 1
 
 {%- endmacro -%}

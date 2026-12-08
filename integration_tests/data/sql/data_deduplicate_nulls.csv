@@ -1,0 +1,7 @@
+user_id,event,version
+1,play,1
+1,,2
+2,,1
+2,pause,2
+,stop,1
+,,2

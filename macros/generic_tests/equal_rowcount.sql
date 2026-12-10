@@ -5,7 +5,7 @@
 {% macro default__test_equal_rowcount(model, compare_model, group_by_columns) %}
 
 {#-- Needs to be set at parse time, before we return '' below --#}
-{{ config(fail_calc = 'sum(coalesce(diff_count, 0))') }}
+{{ config(fail_calc = 'coalesce(sum(diff_count), 0)') }}
 
 {#-- Prevent querying of db in parsing mode. This works because this macro does not create any new refs. #}
 {%- if not execute -%}
@@ -16,7 +16,7 @@
   {% set select_gb_cols = group_by_columns|join(', ') + ', ' %}
   {% set join_gb_cols %}
     {% for c in group_by_columns %}
-      and a.{{c}} = b.{{c}}
+      and (a.{{c}} = b.{{c}} or (a.{{c}} is null and b.{{c}} is null))
     {% endfor %}
   {% endset %}
   {% set groupby_gb_cols = 'group by ' + group_by_columns|join(',') %}
@@ -58,9 +58,9 @@ final as (
           b.{{c}} as {{c}}_b,
         {% endfor %}
 
-        count_a,
-        count_b,
-        abs(count_a - count_b) as diff_count
+        coalesce(count_a, 0) as count_a,
+        coalesce(count_b, 0) as count_b,
+        abs(coalesce(count_a, 0) - coalesce(count_b, 0)) as diff_count
 
     from a
     full join b

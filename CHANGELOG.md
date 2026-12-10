@@ -1,6 +1,191 @@
 # Unreleased
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.2...main
 
-**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.2.0...main
+# dbt utils v1.4.2
+
+## What's Changed
+* fix `equal_rowcount` between 2 different tables by @light-le in https://github.com/dbt-labs/dbt-utils/pull/987
+* fix: return 0 in `equal_rowcount` when both models have 0 rows by @i-125 in https://github.com/dbt-labs/dbt-utils/pull/974
+* fix: NULL-safe diff calculation in `equal_rowcount` by @sdebruyn in https://github.com/dbt-labs/dbt-utils/pull/1090
+* fix: treat NULL group keys as ordinary groups in `equal_rowcount` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1151
+* fix: fail `fewer_rows_than` when both models have 0 rows by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1144
+* fix: show 0 instead of NULL in `fewer_rows_than` count columns for unmatched groups by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1146
+* fix: treat NULL group keys as ordinary groups in `fewer_rows_than` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1152
+
+### Bug fixes for data tests
+
+This release causes some scenarios for the `equal_rowcount` and `equal_rowcount ` generic data tests that previously passed ✅ to fail ❌ instead.
+
+The previous behavior was incorrect, and the new behavior is correct instead. If this test starts failing for people, their options are to:
+- change the underlying data
+- [change the test `severity`](https://docs.getdbt.com/reference/resource-configs/severity?version=2) from `error` (default) to `warn`
+- remove/disable the test
+
+
+#### All scenarios for the `dbt_utils.equal_rowcount` generic data test
+
+Before / After: ✅ = test passes, ❌ = test fails, "error" = dbt errors out.
+
+| Scenario | Before | After |
+|---|---|---|
+| `equal_rowcount`, groups only in one model (disjoint) | ✅ | ❌ |
+| `equal_rowcount`, no groups, other model empty | ✅ | ❌ |
+| `equal_rowcount`, `NULL` group key in both models with different counts | ✅ | ❌ |
+| `equal_rowcount`, `NULL` group key in only one model | ✅ | ❌ |
+| `equal_rowcount`, both models empty | error | ✅ |
+| `equal_rowcount`, `NULL` group key in both models with equal counts | ✅ | ✅ |
+
+
+#### All scenarios for the `dbt_utils.fewer_rows_than` generic data test
+
+| Scenario | Before | After |
+|---|---|---|
+| `fewer_rows_than`, ours has a group the other model lacks | ✅ | ❌ |
+| `fewer_rows_than`, no groups, ours has rows, other model empty | ✅ | ❌ |
+| `fewer_rows_than`, `NULL` group key in both models with equal counts | ✅ | ❌ |
+| `fewer_rows_than`, `NULL` group key in our model only | ✅ | ❌ |
+| `fewer_rows_than`, both models empty | error | ❌ |
+| `fewer_rows_than`, no groups, ours empty, other has rows | ✅ | ✅ |
+| `fewer_rows_than`, `NULL` group key in both models, ours has fewer rows | ✅ | ✅ |
+
+## Under the hood / minor changes
+* fix(get_single_value): route 'no rows' message through log() by @panagiotis-sourilas in https://github.com/dbt-labs/dbt-utils/pull/1113
+* fix: variable name typo in haversine_distance documentation by @arijitroy003 in https://github.com/dbt-labs/dbt-utils/pull/1114
+* ci: switch Snowflake integration tests to key-pair auth by @ash2shukla in https://github.com/dbt-labs/dbt-utils/pull/1121
+* ci: require a label before running fork PRs by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1163
+* ci: test the PR's code rather than `main` branch by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1164
+* ci: re-enable GitHub Actions integration tests by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1155
+* ci: create `dbt_utils_test` database in `docker-compose` postgres service by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1174
+* ci: Remove disabled `create-table-of-contents` workflow by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1181
+* ci: Disable CircleCI in favor of GitHub Actions by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1182
+
+## New Contributors
+* @panagiotis-sourilas made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1113
+* @arijitroy003 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1114
+* @ash2shukla made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1121
+* @light-le made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/987
+* @i-125 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/974
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.1...1.4.2
+
+# dbt utils v1.4.1
+
+## What's Changed
+* Pass recency tests when using the `--empty` flag by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/1102
+* fix/star-rename-casing by @fivetran-joemarkiewicz in https://github.com/dbt-labs/dbt-utils/pull/1107
+* fix(star): match `rename` keys to column names case-insensitively by @nnqtruong in https://github.com/dbt-labs/dbt-utils/pull/1097
+
+## New Contributors
+* @nnqtruong made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1097
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.0...1.4.1
+
+# dbt utils v1.4.0
+
+## What's Changed
+* fix(recency): handle empty tables returning NULL by @dinaatmiro in https://github.com/dbt-labs/dbt-utils/pull/1065
+* ci: pin dbt-core install to 1.latest branch by @tauhid621 in https://github.com/dbt-labs/dbt-utils/pull/1091
+* feature/star-unquote-alias-rename by @fivetran-joemarkiewicz in https://github.com/dbt-labs/dbt-utils/pull/1094
+
+## New Contributors
+* @dinaatmiro made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1065
+* @tauhid621 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1091
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.3...1.4.0
+
+# dbt utils v1.3.3
+
+## What's Changed
+* fix: Render relations to avoid including time filters in source_column_name by @harshvardhan-j in https://github.com/dbt-labs/dbt-utils/pull/1061
+* Output '*' in union_relations when no columns are found in compile mode by @martinshjung in https://github.com/dbt-labs/dbt-utils/pull/832
+
+## New Contributors
+* @harshvardhan-j made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1061
+* @martinshjung made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/832
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.2...1.3.3
+
+# dbt utils v1.3.2
+
+## What's Changed
+* Chore: Postgresql and Python version bumps for integration tests by @stektron in https://github.com/dbt-labs/dbt-utils/pull/1045
+* Update `get_filtered_columns_in_relation` to return empty list in parsing mode by @katieclaiborne-duet in https://github.com/dbt-labs/dbt-utils/pull/1055
+* Pin GitHub Actions to specific SHAs (2 actions in 1 files) by @ddk-dbt in https://github.com/dbt-labs/dbt-utils/pull/1056
+* Update require version to include 2.x by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1057
+
+## New Contributors
+* @stektron made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1045
+* @ddk-dbt made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1056
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.1...1.3.2
+
+# dbt utils v1.3.1
+
+## What's Changed
+* Convert tox tests to central workflow by @emmyoop in https://github.com/dbt-labs/dbt-utils/pull/947
+* Trigger CI off `pull_request_target` so workflow runs in the context of the base branch by @emmyoop in https://github.com/dbt-labs/dbt-utils/pull/970
+* Update `dev-requirements.txt` to use the `dbt-adapters` monorepo by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/991
+* Update example for `unique` data test with concatenation of column names by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/995
+* Update `CODEOWNERS` file by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/998
+* Update README with changes to arguments by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1035
+* Replace ordinal with column name for `date_spine` by @itsmeamitesh01 in https://github.com/dbt-labs/dbt-utils/pull/1040
+* Fix logic to not reset the variable - Fusion impact by @b-per in https://github.com/dbt-labs/dbt-utils/pull/1043
+
+## New Contributors
+* @itsmeamitesh01 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/1040
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.3.0...1.3.1
+
+# dbt utils v1.3.0
+
+## What's Changed
+
+### New features
+
+* Add `quote_identifiers` parameter to `unpivot` to handle case-sensitive column names by @error418 in https://github.com/dbt-labs/dbt-utils/pull/792
+
+### Fixes
+
+* Slugify handle empty strings by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/912
+* Update `not_null_proportion` data test to use cross-database `type_numeric()` macro by @henriblancke in https://github.com/dbt-labs/dbt-utils/pull/800
+* Fix `at_least_one` test when `group_by_columns` is configured by @katieclaiborne-duet in https://github.com/dbt-labs/dbt-utils/pull/922
+
+### Documentation
+
+* Remove "I have added an entry to CHANGELOG.md" from the PR template by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/903
+* Add a PR checklist item for "I have read the contributing guide..." as a catch-all by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/905
+* Simplify the PR checklist in relation to testing by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/907
+* Remove the PR checklist items related to the type of change by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/909
+* Align the PR description with dbt-core, dbt-adapters, etc. by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/911
+* Contributors shouldn't edit the `CHANGELOG.md` directly anymore by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/916
+* Contributing guide instructions for allowing commits from maintainers by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/917
+* Link to tests that support `group_by_columns` by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/931
+* Expand description for the `at_least_one` data test by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/933
+* Update release instructions by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/942
+
+### Under the hood
+
+* Move profiles config to project flags by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/926
+* Delete the old unused logo file by @anks2024 in https://github.com/dbt-labs/dbt-utils/pull/936
+* Add tox by @emmyoop in https://github.com/dbt-labs/dbt-utils/pull/919
+
+## New Contributors
+
+* @henriblancke made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/800
+* @katieclaiborne-duet made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/922
+* @anks2024 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/936
+* @error418 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/792
+* @emmyoop made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/919
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.2.0...1.3.0
+
+# dbt utils v1.2.1
+
+## Fixes
+- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
+- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.2.0...1.2.1
 
 # dbt utils v1.2.0
 
@@ -46,6 +231,14 @@
 
 **Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.1.1...1.2.0
 
+# dbt utils v1.1.2
+
+## Fixes
+- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
+- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.1.1...1.1.2
+
 # dbt utils v1.1.1
 ## New features
 * Improve the performance of the `at_least_one` test by pruning early. This is especially helpful when running against external tables. By @joshuahuntley in https://github.com/dbt-labs/dbt-utils/pull/775
@@ -80,8 +273,15 @@
 * @dchess made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/748
 * @Harmuth94 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/769
 
+# dbt utils v1.0.1
 
-# dbt utils v1.0
+## Fixes
+- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
+- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.0.0...1.0.1
+
+# dbt utils v1.0.0
 
 ## Migration Guide
 The full migration guide is at https://docs.getdbt.com/guides/migration/versions/upgrading-to-dbt-utils-v1.0
@@ -119,13 +319,29 @@ The full migration guide is at https://docs.getdbt.com/guides/migration/versions
 - [@zachoj10](https://github.com/zachoj10) (#692)
 - [@miles170](https://github.com/miles170)
 - [@emilyriederer](https://github.com/emilyriederer)
-# 0.9.5
+
+# dbt utils v0.9.7
+
+## Fixes
+- Fix Jinja list append pattern for dbt-fusion compatibility in `unique_combination_of_columns` test (#1043)
+- Update `require-dbt-version` upper bound to `<3.0.0` to support dbt 2.x
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.9.6...0.9.7
+
+# dbt utils v0.9.6
+
+Replace reference to `dbt_utils.escape_single_quotes` with `dbt.escape_single_quotes` in `pivot` macro
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.9.5...0.9.6
+
+# dbt utils v0.9.5
 ## Fixes
 - Stop showing cross-db deprecation warnings for macros who have already been migrated ([#725](https://github.com/dbt-labs/dbt-utils/pull/725))
 
 ## 0.9.3 and 0.9.4
 Rolled back due to accidental incompatibilities
-# dbt-utils 0.9.2
+
+# dbt utils v0.9.2
 ## What's Changed
 * Remove unnecessary generated new lines in `star` by @courentin in https://github.com/dbt-labs/dbt-utils/pull/651
 * fix: Actually suppress `union_relations` source_column_name when passing `none` by @kmclaugh in https://github.com/dbt-labs/dbt-utils/pull/661
@@ -140,12 +356,12 @@ Rolled back due to accidental incompatibilities
 * @dave-connors-3 made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/665
 * @arsenkhy made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/623
 
-# dbt-utils 0.9.1
+# dbt utils v0.9.1
 ## Fixes
 - Remove cross-db dbt_utils references by @clausherther in #650
 
 
-# dbt-utils 0.9.0
+# dbt utils v0.9.0
 ## Changed functionality
 * 🚨 (Almost all) cross-db macros are now implemented in dbt Core instead of dbt-utils. A backwards-compatibility layer remains for now and will be removed in dbt utils 1.0 later this year. Completed by @dbeatty10 and @jtcohen6 in https://github.com/dbt-labs/dbt-utils/pull/597, https://github.com/dbt-labs/dbt-utils/pull/586 and https://github.com/dbt-labs/dbt-utils/pull/615
   * See #487 for further discussion on the backstory
@@ -161,12 +377,13 @@ Rolled back due to accidental incompatibilities
 * Docs cleanup by @dbeatty10 in https://github.com/dbt-labs/dbt-utils/pull/620
 * Add not_accepted_values to README ToC by @david-beallor in https://github.com/dbt-labs/dbt-utils/pull/646
 
-# New Contributors
+## New Contributors
 * @leoebfolsom made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/613
 * @christineberger made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/624
 * @alla-bongard made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/636
 * @david-beallor made their first contribution in https://github.com/dbt-labs/dbt-utils/pull/646
-# dbt-utils v0.8.6
+
+# dbt utils v0.8.6
 
 ## New features
 - New macros `array_append` and `array_construct` ([#595](https://github.com/dbt-labs/dbt-utils/pull/595))
@@ -188,7 +405,7 @@ Rolled back due to accidental incompatibilities
 - [@graciegoheen](https://github.com/graciegoheen) (#595)
 - [@jeremyyeo](https://github.com/jeremyyeo) (#606)
 
-# dbt-utils v0.8.5
+# dbt utils v0.8.5
 ## 🚨 deduplicate ([#542](https://github.com/dbt-labs/dbt-utils/pull/542), [#548](https://github.com/dbt-labs/dbt-utils/pull/548))
 
 The call signature of `deduplicate` has changed. The previous call signature is marked as deprecated and will be removed in the next minor version.
@@ -245,11 +462,11 @@ After:
 - [@b-per](https://github.com/b-per) (#559)
 - [@dbeatty10](https://github.com/dbeatty10), [@jeremyyeo](https://github.com/jeremyyeo) (#587)
 
-# dbt-utils v0.8.4
+# dbt utils v0.8.4
 ## Fixes
 - Change from quotes to backticks for BQ ([#536](https://github.com/dbt-labs/dbt-utils/issues/536), [#537](https://github.com/dbt-labs/dbt-utils/pull/537))
 
-# dbt-utils v0.8.3
+# dbt utils v0.8.3
 ## New features
 - A macro for deduplicating data, `deduplicate()` ([#335](https://github.com/dbt-labs/dbt-utils/issues/335), [#512](https://github.com/dbt-labs/dbt-utils/pull/512))
 - A cross-database implementation of `listagg()` ([#530](https://github.com/dbt-labs/dbt-utils/pull/530))
@@ -276,11 +493,11 @@ After:
 - [@epapineau](https://github.com/epapineau) (#518)
 - [@patkearns10](https://github.com/patkearns10) (#516)
 
-# dbt-utils v0.8.2
+# dbt utils v0.8.2
 ## Fixes
 - Fix union_relations error from [#473](https://github.com/dbt-labs/dbt-utils/pull/473) when no include/exclude parameters are provided ([#505](https://github.com/dbt-labs/dbt-utils/issues/505), [#509](https://github.com/dbt-labs/dbt-utils/pull/509))
 
-# dbt-utils v0.8.1
+# dbt utils v0.8.1
 ## New features
 - A cross-database implementation of `any_value()` ([#497](https://github.com/dbt-labs/dbt-utils/issues/497), [#501](https://github.com/dbt-labs/dbt-utils/pull/501))
 - A cross-database implementation of `bool_or()` ([#504](https://github.com/dbt-labs/dbt-utils/pull/504))
@@ -306,7 +523,7 @@ After:
 - [armandduijn](https://github.com/armandduijn) (#479)
 - [mdutoo](https://github.com/mdutoo) (#503)
 
-# dbt-utils v0.8.0
+# dbt utils v0.8.0
 ## 🚨 Breaking changes
 - dbt ONE POINT OH is here! This version of dbt-utils requires _any_ version (minor and patch) of v1, which means far less need for compatibility releases in the future.
 - The partition column in the `mutually_exclusive_ranges` test is now always called `partition_by_col`. This enables compatibility with `--store-failures` when multiple columns are concatenated together. If you have models built on top of the failures table, update them to reflect the new column name. ([#423](https://github.com/dbt-labs/dbt-utils/issues/423), [#430](https://github.com/dbt-labs/dbt-utils/pull/430))
@@ -314,7 +531,19 @@ After:
 ## Contributors:
 - [codigo-ergo-sum](https://github.com/codigo-ergo-sum) (#430)
 
-# dbt-utils 0.7.5
+# dbt utils v0.7.6
+
+🚨 This is a compatibility release in preparation for dbt-core v1.0.0 (🎉). Projects using dbt-utils 0.7.6 with dbt-core v1.0.x can expect to see a deprecation warning. This will be resolved in dbt_utils v0.8.0.
+
+Another day, another release!
+
+## Under the hood
+
+- Change `require-dbt-version` to have an upper bound of `1.1.0`, so that all patches in the 1.0.x family are compatible with this release until people are ready to fully upgrade to dbt utils 0.8.0.
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.7.5...0.7.6
+
+# dbt utils v0.7.5
 🚨 This is a compatibility release in preparation for `dbt-core` v1.0.0 (🎉). Projects using dbt-utils 0.7.4 with dbt-core v1.0.0 can expect to see a deprecation warning. This will be resolved in dbt_utils v0.8.0.
 
 ## Fixes
@@ -326,7 +555,7 @@ After:
 ## Contributors:
 - [foundinblank](https://github.com/foundinblank)
 
-# dbt-utils v0.7.4
+# dbt utils v0.7.4
 ## Fixes
 - `get_column_values()` now works correctly with mixed-quoting styles on Snowflake ([#424](https://github.com/dbt-labs/dbt-utils/issues/424), [#440](https://github.com/dbt-labs/dbt-utils/pull/440))
 - Remove extra semicolon in `insert_by_period` materialization that was causing errors ([#439](https://github.com/dbt-labs/dbt-utils/pull/439))
@@ -337,7 +566,7 @@ After:
 - [@swanderz](https://github.com/swanderz)
 
 
-# dbt-utils v0.7.4b1
+# dbt utils v0.7.4b1
 :rotating_light:🚨 We have renamed the `master` branch to `main`. If you have a local version of `dbt-utils`, you will need to update to the new branch. See the [GitHub docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/renaming-a-branch#updating-a-local-clone-after-a-branch-name-changes) for more details.
 
 ## Under the hood
@@ -351,7 +580,7 @@ After:
 - [TimoKruth](https://github.com/TimoKruth)
 - [foundinblank](https://github.com/foundinblank)
 
-# dbt-utils v0.7.3
+# dbt utils v0.7.3
 
 ## Under the hood
 
@@ -359,7 +588,7 @@ After:
 - Remove deprecated argument from not_null_proportion ([#416](https://github.com/dbt-labs/dbt-utils/pull/416))
 - Change final select statement in not_null_proportion to avoid false positive failures ([#416](https://github.com/dbt-labs/dbt-utils/pull/416))
 
-# dbt-utils v0.7.2
+# dbt utils v0.7.2
 
 ## Features
 
@@ -371,14 +600,14 @@ After:
 - Log whole row instead of just column name in 'accepted_range' generic test to allow better visibility into failures ([#413](https://github.com/dbt-labs/dbt-utils/pull/413))
 - Use column name to group in 'get_column_values ' to allow better cross db functionality ([#407](https://github.com/dbt-labs/dbt-utils/pull/407))
 
-# dbt-utils v0.7.1
+# dbt utils v0.7.1
 
 ## Under the hood
 
 - Declare compatibility with dbt v0.21.0, which has no breaking changes for this package ([#398](https://github.com/dbt-labs/dbt-utils/pull/398))
 
 
-# dbt-utils v0.7.0
+# dbt utils v0.7.0
 ## Breaking changes
 
 ### 🚨 New dbt version
@@ -432,13 +661,13 @@ If you were relying on the position to match up your optional arguments, this ma
 - Use `power()` instead of `pow()` in `generate_series()` and `haversine_distance()` as they are synonyms in most SQL dialects, but some dialects only have `power()` ([#354](https://github.com/dbt-labs/dbt-utils/pull/354) from [@swanderz](https://github.com/swanderz))
 - Make `get_column_values` return the default value passed as a parameter instead of an empty string before compilation ([#304](https://github.com/dbt-labs/dbt-utils/pull/386) from [@jmriego](https://github.com/jmriego)
 
-# dbt-utils v0.6.6
+# dbt utils v0.6.6
 
 ## Fixes
 
 - make `sequential_values` generic test use `dbt_utils.type_timestamp()` to allow for compatibility with db's without timestamp data type. [#376](https://github.com/dbt-labs/dbt-utils/pull/376) from [@swanderz](https://github.com/swanderz)
 
-# dbt-utils v0.6.5
+# dbt utils v0.6.5
 ## Features
 * Add new `accepted_range` test ([#276](https://github.com/dbt-labs/dbt-utils/pull/276) [@joellabes](https://github.com/joellabes))
 * Make `expression_is_true` work as a column test (code originally in [#226](https://github.com/dbt-labs/dbt-utils/pull/226/) from [@elliottohara](https://github.com/elliottohara), merged via [#313](https://github.com/dbt-labs/dbt-utils/pull/313/))
@@ -458,7 +687,7 @@ If you were relying on the position to match up your optional arguments, this ma
 * Fix Markdown formatting for hub rendering ([#336](https://github.com/dbt-labs/dbt-utils/issues/350) [@coapacetic](https://github.com/coapacetic))
 * Reorder readme and improve docs
 
-# dbt-utils v0.6.4
+# dbt utils v0.6.4
 
 ### Fixes
 - Fix `insert_by_period` to support `dbt v0.19.0`, with backwards compatibility for earlier versions ([#319](https://github.com/dbt-labs/dbt-utils/pull/319), [#320](https://github.com/dbt-labs/dbt-utils/pull/320))
@@ -471,22 +700,22 @@ If you were relying on the position to match up your optional arguments, this ma
 - Small, non-breaking changes to accomodate TSQL (can't group by column number references, no real TRUE/FALSE values, aggregation CTEs need named columns) ([#310](https://github.com/dbt-labs/dbt-utils/pull/310)) Thanks [@swanderz](https://github.com/swanderz)
 - Make `get_relations_by_pattern` and `get_relations_by_prefix` more powerful by returning `relation.type` ([#323](https://github.com/dbt-labs/dbt-utils/pull/323))
 
-# dbt-utils v0.6.3
+# dbt utils v0.6.3
 
 - Bump `require-dbt-version` to `[">=0.18.0", "<0.20.0"]` to support dbt v0.19.0 ([#308](https://github.com/dbt-labs/dbt-utils/pull/308), [#309](https://github.com/dbt-labs/dbt-utils/pull/309))
 
-# dbt-utils v0.6.2
+# dbt utils v0.6.2
 
 ## Fixes
 - Fix the logic in `get_tables_by_pattern_sql` to ensure non-default arguments are respected ([#279](https://github.com/dbt-labs/dbt-utils/pull/279))
 
 
-# dbt-utils v0.6.1
+# dbt utils v0.6.1
 
 ## Fixes
 - Fix the logic in `get_tables_by_pattern_sql` for matching a schema pattern on BigQuery ([#275](https://github.com/dbt-labs/dbt-utils/pull/275/))
 
-# dbt-utils v0.6.0
+# dbt utils v0.6.0
 
 ## Breaking changes
 - :rotating_light: dbt v0.18.0 or greater is required for this release. If you are not ready to upgrade, consider using a previous release of this package
@@ -527,9 +756,427 @@ database adapters that use different prefixes ([#267](https://github.com/dbt-lab
 * Remove deprecated macros `get_tables_by_prefix` and `union_tables` ([#268](https://github.com/dbt-labs/dbt-utils/pull/268))
 * Remove `get_tables_by_pattern` macro, which is equivalent to the `get_tables_by_pattern_sql` macro (the latter has a more logical name) ([#268](https://github.com/dbt-labs/dbt-utils/pull/268))
 
-# dbt-utils v0.5.1
+# dbt utils v0.5.1
 
 ## Quality of life
 * Improve release process, and fix tests ([#251](https://github.com/dbt-labs/dbt-utils/pull/251))
 * Make deprecation warnings more useful ([#258](https://github.com/dbt-labs/dbt-utils/pull/258) [@tayloramurphy](https://github.com/tayloramurphy))
 * Add more docs for `date_spine` ([#265](https://github.com/dbt-labs/dbt-utils/pull/265) [@calvingiles](https://github.com/calvingiles))
+
+# dbt utils v0.5.0
+
+New functionality has been included in this release! 
+
+## Features
+* Throw a nice error when trying to use a macro that requires the information schema on an ephemeral model (#243) (🚨 may cause previously silent errors to no longer be silent)
+* Add `unique_where` and `not_null_where` relationship tests (#250 @MartinGuindon)
+* Add `distinct` argument to the `pivot` macro (#248 @DylanBaker)
+* Add `get_relations_by_pattern` macro (#220 @JDW818)
+
+## Fixes
+* Fix incorrect test behavior for the `unpivot` macro (#249 @avishalom)
+
+## Quality of life
+* Replace BigQuery `__TABLES_SUMMARY__` with `INFORMATION_SCHEMA` (#247 @preston-hf)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.4.1...0.5.0
+
+# dbt utils v0.4.1
+
+## This is a bug-fix release
+
+## Fixes
+* Ensure surrogate key handles single arg (#242, fixes #241)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.4.0...0.4.1
+
+# dbt utils v0.4.0
+
+## 🚨 This release contains a breaking change
+This package now requires dbt >=0.17.0
+
+## Features
+* v0.17.0 compatibility (#235 @DylanBaker) (🚨 breaking change)
+
+## Fixes
+* Return a relation in the `insert-by-period` materialization (#236 @jtalmi)
+
+## Under the hood
+* Use python v3.6.3 for integration tests (#233) 
+* Add GitHub templates (#217 #222)
+* Update star macro to use `adapter.quote` (#205 @bjgbeelen)
+* Simplify running the integration tests (#211 @bjgbeelen)
+* Update test scripts to ensure existing profiles are not removed (#231)
+
+
+🙏 Thank you to all our contributors!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.3.0...0.4.0
+
+# dbt utils v0.3.0
+
+## 🚨 This release contains a breaking change
+This package now requires dbt >=0.15.1
+
+## Fixes
+* The `surrogate_key` macro now takes a list instead multiple arguments (#197 @DylanBaker).
+```sql
+-- before
+{{ dbt_utils.surrogate_key('field_a', 'field_b') }}
+-- after
+{{ dbt_utils.surrogate_key(['field_a', 'field_b']) }}
+```
+Support for multiple arguments will be removed in a future release.
+* Documentation improvements (#201 @captainEli , #203 @avishalom)
+* Whitespace cleanups (#196 / #199 @Limess)
+
+
+🙏 Thank you to all our contributors!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.5...0.3.0
+
+# dbt utils v0.2.5
+
+## Summary
+This release introduces some net new functionality:
+* Add a datediff implementation for postgres (#187 @mjumbewu)
+* Safe add macro (#191 @invinceyble)
+
+It also includes some quality of life improvements:
+* Whitespace cleanup :pray:(#193 @invinceyble, #188 @Limess)
+* Documentation improvements (#186 @nickwu241, #184 @emilieschario)
+
+Thanks to all our contributors for this release!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.4...0.2.5
+
+# dbt utils v0.2.4
+
+### Summary
+This release introduces some net new functionality:
+* Test for mutually exclusive ranges (#166)
+* Test for unique combination of columns (#177)
+* `get_query_results_as_dict` macro (originally referred to as `fetch` macro) (#160 @ChrisLawliss)
+* Width bucket macro (#179 @clausherther)
+
+It also includes some quality of life improvements
+* Documentation improvements (#164 @louisguitton, #170)
+* Whitespace clean ups :pray: (#174 @ltchikindas, #176 @mjumbewu)
+* Use getdate instead of current_timestamp on Redshift (#171 @tjengel)
+* Replace references to tables with relations (#178)
+
+### Heads up!
+This release replaces the `get_tables_by_prefix` and `union_tables` macros. These macros will be deprecated in a future release of this package. We recommend you use the `get_relations_by_prefix` and `union_relations` macros instead.
+
+### 🎉 Contributors: 🎉
+Thanks to our community members who contributed to this release!
+* @clausherther 
+* @louisguitton 
+* @ltchikindas 
+* @mjumbewu 
+* @tjengel
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.3...0.2.4
+
+# dbt utils v0.2.3
+
+Changes:
+ - Add `relationships_where` schema test to assert foreign key constraints on a filter (https://github.com/fishtown-analytics/dbt-utils/pull/161)
+
+Contributors:
+ - @MartinGuindon (#161) (macro courtesy of @tconbeer)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.2...0.2.3
+
+# dbt utils v0.2.2
+
+Changes:
+ - Update documentation for `get_column_values` macro
+ - Update documentation for `get_tables_by_prefix ` macro
+ - Update documentation for `unpivot` macro
+ - Fix for misused `database` parameter in `get_tables_by_prefix_sql` macro (https://github.com/fishtown-analytics/dbt-utils/issues/157, https://github.com/fishtown-analytics/dbt-utils/pull/158) (@clausherther)
+
+Contributors:
+ - @clausherther (#158)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.1...0.2.2
+
+# dbt utils v0.2.1
+
+Changes:
+ - Fix for compilation error in `get_column_values` if a `ref` is provided for a model which does not exist in the database (#152) (@emilieschario)
+ - Fix for error in test suite (#151)
+
+Contributors:
+ - @emilieschario (#152)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.2.0...0.2.1
+
+# dbt utils v0.2.0
+
+Changes:
+ - Supports (and requires) dbt >= 0.14.0 (#149)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.25...0.2.0
+
+# dbt utils v0.1.25
+
+Changes:
+* Add `logger` macros (#131)
+* Add `condition` parameter to `expression_is_true` schema test (#147)
+* Make `schema` in `get_tables_by_prefix` case insensitive (#148)
+
+:tada: Contributors :tada:
+* @dcereijodo (#147)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.24...0.1.25
+
+# dbt utils v0.1.24
+
+Changes:
+- Add `intersect` macro ([#140](https://github.com/fishtown-analytics/dbt-utils/pull/140))
+- Fix the integration test suite ([#141](https://github.com/fishtown-analytics/dbt-utils/pull/141))
+- Add `remove`, `field_name`, and `value_name` parameters to the `unpivot` macro ([#142](https://github.com/fishtown-analytics/dbt-utils/pull/142))
+- Added `int`, `float`, and `bigint` cross-db macros ([#143](https://github.com/fishtown-analytics/dbt-utils/pull/143))
+- Update readme with better installation instructions ([#144](https://github.com/fishtown-analytics/dbt-utils/pull/144))
+
+🎉 Contributors 🎉
+- @remigabillet ([#142](https://github.com/fishtown-analytics/dbt-utils/pull/142))
+- @siephen ([#143](https://github.com/fishtown-analytics/dbt-utils/pull/143))
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.23...0.1.24
+
+# dbt utils v0.1.23
+
+This release includes the following changes:
+
+**Features:**
+- 0.13.x compatibility (removes warnings by avoiding deprecated context methods) ([#133](https://github.com/fishtown-analytics/dbt-utils/pull/133))
+- Add `quote_identifiers` argument to the `pviot` macro ([#135](https://github.com/fishtown-analytics/dbt-utils/pull/135))
+- Improved readme ([#124](https://github.com/fishtown-analytics/dbt-utils/pull/124))
+
+**Fixes:**
+- Fix for `insert_by_period` materialization on dbt v0.13.x ([#128](https://github.com/fishtown-analytics/dbt-utils/pull/128/files))
+
+Contributors:
+ - @carlyfk: ([#135](https://github.com/fishtown-analytics/dbt-utils/pull/135))
+ - @clausherther ([#128](https://github.com/fishtown-analytics/dbt-utils/pull/128/files))
+ - @MartinGuindon ([#124](https://github.com/fishtown-analytics/dbt-utils/pull/124))
+ - @jtcohen6 ([#133](https://github.com/fishtown-analytics/dbt-utils/pull/133))
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.22...0.1.23
+
+# dbt utils v0.1.22
+
+- Fixes an issue with `dbt_utils.right()` where lengths of 0 returned different outputs on different adapters.
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.21...0.1.22
+
+# dbt utils v0.1.21
+
+Changes:
+- fix errant uses of `safe_cast` ([#113](https://github.com/fishtown-analytics/dbt-utils/pull/113))
+- improve union_tables integration test ([#113](https://github.com/fishtown-analytics/dbt-utils/pull/113))
+- fix union_tables for Snowflake ([#113](https://github.com/fishtown-analytics/dbt-utils/pull/113))
+- add unpivot integration test ([#113](https://github.com/fishtown-analytics/dbt-utils/pull/113))
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.20...0.1.21
+
+# dbt utils v0.1.20
+
+This version adds two new functions for url parsing that work across all current adapters:
+
+- `get_url_path()`
+- `get_url_host()`
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.19...0.1.20
+
+# dbt utils v0.1.19
+
+* updates to cross-db macros to support BigQuery Standard SQL, as well as Snowflake, Redshift and Postgres
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.18...0.1.19
+
+# dbt utils v0.1.18
+
+Changes:
+ - Upgrade schema.yml examples and tests to the version 2 syntax ([#91](https://github.com/fishtown-analytics/dbt-utils/pull/91))
+- Add `expression_is_true` schema test ([#92](https://github.com/fishtown-analytics/dbt-utils/pull/92))
+ - Cast timestamps to dates in BigQuery `dateadd` ([#93](https://github.com/fishtown-analytics/dbt-utils/pull/93))
+
+Contributors:
+ - @DanielWFrancis
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.17...0.1.18
+
+# dbt utils v0.1.17
+
+Changes:
+ - Add compatibility for the eventual release of dbt v0.12.0: https://github.com/fishtown-analytics/dbt-utils/pull/84
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.16...0.1.17
+
+# dbt utils v0.1.16
+
+Fixes:
+ - fix for excluding last column in unpivot macro #83 (thanks @alexcampana!)
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.15...0.1.16
+
+# dbt utils v0.1.15
+
+New macros:
+- Add `unpivot` macro ([#72](https://github.com/fishtown-analytics/dbt-utils/pull/72))
+- Add a `hash` macro, and use it in `surrogate_key` ([#74](https://github.com/fishtown-analytics/dbt-utils/pull/74))
+
+Contributors:
+Thanks to @dwallace0723 for contributing the `unpivot` macro!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.14...0.1.15
+
+# dbt utils v0.1.14
+
+- Quick fix for partially supported `in` jinja filter ([#71](https://github.com/fishtown-analytics/dbt-utils/pull/71))
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.13...0.1.14
+
+# dbt utils v0.1.13
+
+- Added `insert_by_period` materialization ([docs](https://github.com/fishtown-analytics/dbt-utils#insert_by_period-source), [PR](https://github.com/fishtown-analytics/dbt-utils/pull/69))
+
+Thanks to @clrcrl for submitting the `insert_by_period` materialization!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.12...0.1.13
+
+# dbt utils v0.1.12
+
+- short circuit parsing for introspective macros [#68](https://github.com/fishtown-analytics/dbt-utils/pull/68)
+
+This release should meaningfully speed up parsing for models which make use of the `union_tables`, `star` and `equality` macros. Previously, dbt would extraneously run introspective queries during the parsing of models which make use of these macros. With this release, dbt will no longer execute introspective queries while parsing these models.
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.11...0.1.12
+
+# dbt utils v0.1.11
+
+- added `current_timestamp_in_utc()`
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.10...0.1.11
+
+# dbt utils v0.1.10
+
+- added `timestamp` data type.
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.9...0.1.10
+
+# dbt utils v0.1.9
+
+- Add `exclude` field to `union_tables` macro ([#24](https://github.com/fishtown-analytics/dbt-utils/pull/24))
+- Update docs for pivot macro
+- Update docs for star macro
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.8...0.1.9
+
+# dbt utils v0.1.8
+
+- docs update
+- fix bug in nullcheck macro for dbt > 0.9.1
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.7...0.1.8
+
+# dbt utils v0.1.7
+
+**Changes:**
+
+- added last_day cross-db-utils function
+- added date_trunc cross-db-utils function
+- fixed bug in dateadd for bigquery
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.6...0.1.7
+
+# dbt utils v0.1.6
+
+**Changes:**
+
+- added surrogate_key function
+- added concat and safe_cast cross database utils
+- fixed a date_spine bug with snowflake
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.5...0.1.6
+
+# dbt utils v0.1.5
+
+**Changes:**
+- Add the [pivot](https://github.com/fishtown-analytics/dbt-utils/blob/master/macros/sql/pivot.sql) macro ([#42](https://github.com/fishtown-analytics/dbt-utils/pull/42))
+
+Thanks to @mplovepop for contributing!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.4...0.1.5
+
+# dbt utils v0.1.4
+
+This release of dbt-utils fixes some bugs and adds a host of new utility macros for use in your dbt project.
+
+**New Macros:**
+- Add the [generate_series](https://github.com/fishtown-analytics/dbt-utils/pull/38) macro
+- Add a schema test for [recency](https://github.com/fishtown-analytics/dbt-utils/pull/43)
+
+**Changes:**
+- Fixes for `get_url_parameter` macro (Contributed by @dwallace0723)
+  - Qualify `split_part` macro call with `dbt_utils` prefix ([#41](https://github.com/fishtown-analytics/dbt-utils/pull/41/files))
+  - Return null instead of empty string if url param not found in string ([#46](https://github.com/fishtown-analytics/dbt-utils/pull/46))
+- Return a list instead of a json string in `get_column_values` ([#44](https://github.com/fishtown-analytics/dbt-utils/pull/44))
+- Use the new `generate_series` macro in `date_spine` ([#45](https://github.com/fishtown-analytics/dbt-utils/pull/45))
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.3...0.1.4
+
+# dbt utils v0.1.3
+
+Features:
+* Add the `get_tables_by_prefix` macro ([#36](https://github.com/fishtown-analytics/dbt-utils/pull/36))
+* README update
+
+Thanks to @jdub for contributing the `get_tables_by_prefix` macro!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.2...0.1.3
+
+# dbt utils v0.1.2
+
+Features:
+* cardinality_equality schema test ([#35](https://github.com/fishtown-analytics/dbt-utils/pull/35))
+
+Fixes:
+* Make the `date_spine ` macro work with dbt 0.9.1 ([#34](https://github.com/fishtown-analytics/dbt-utils/pull/34))
+
+Thanks to @dwallace0723 for contributing the `cardinality_equality` schema tests!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.1.1...0.1.2
+
+# dbt utils v0.1.1
+
+Features:
+* at_least_one schema test ([#32](https://github.com/fishtown-analytics/dbt-utils/pull/32))
+* not_constant schema test ([#32](https://github.com/fishtown-analytics/dbt-utils/pull/32))
+* get_column_values macro ([#26](https://github.com/fishtown-analytics/dbt-utils/pull/26))
+
+Fixes:
+* Make the `union_tables ` macro work with dbt 0.9.0 ([#25](https://github.com/fishtown-analytics/dbt-utils/pull/25))
+
+Thanks to @nave91 for contributing the `at_least_one` and `not_constant` schema tests!
+
+**Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/0.0.1...0.1.1
+
+# dbt utils v0.0.1
+
+Features:
+* current_timestamp ([#16](https://github.com/fishtown-analytics/dbt-utils/pull/16))
+* dateadd ([#14](https://github.com/fishtown-analytics/dbt-utils/pull/14))
+* split_part ([#17](https://github.com/fishtown-analytics/dbt-utils/pull/17))
+* date_spine ([#14](https://github.com/fishtown-analytics/dbt-utils/pull/14))
+* haversine_distance ([#19](https://github.com/fishtown-analytics/dbt-utils/pull/19))
+* equality
+* group_by ([#7](https://github.com/fishtown-analytics/dbt-utils/pull/7))
+* star ([#9](https://github.com/fishtown-analytics/dbt-utils/pull/9))
+* union_tables
+* get_url_parameter ([#17](https://github.com/fishtown-analytics/dbt-utils/pull/17))
+
+**Release**: https://github.com/dbt-labs/dbt-utils/releases/tag/0.0.1

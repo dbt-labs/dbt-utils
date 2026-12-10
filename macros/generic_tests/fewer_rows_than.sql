@@ -4,13 +4,14 @@
 
 {% macro default__test_fewer_rows_than(model, compare_model, group_by_columns) %}
 
-{{ config(fail_calc = 'sum(coalesce(row_count_delta, 0))') }}
+{#-- When both models are empty there are no rows to sum, so sum() is NULL. Fall back to 1 so the test fails, matching the "same number of rows" case below. --#}
+{{ config(fail_calc = 'coalesce(sum(row_count_delta), 1)') }}
 
 {% if group_by_columns|length() > 0 %}
   {% set select_gb_cols = group_by_columns|join(' ,') + ', ' %}
   {% set join_gb_cols %}
     {% for c in group_by_columns %}
-      and a.{{c}} = b.{{c}}
+      and (a.{{c}} = b.{{c}} or (a.{{c}} is null and b.{{c}} is null))
     {% endfor %}
   {% endset %}
   {% set groupby_gb_cols = 'group by ' + group_by_columns|join(',') %}
@@ -52,8 +53,8 @@ counts as (
           b.{{c}} as {{c}}_b,
         {% endfor %}
 
-        count_our_model,
-        count_comparison_model
+        coalesce(count_our_model, 0) as count_our_model,
+        coalesce(count_comparison_model, 0) as count_comparison_model
     from a
     full join b on 
     a.id_dbtutils_test_fewer_rows_than = b.id_dbtutils_test_fewer_rows_than

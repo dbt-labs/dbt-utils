@@ -158,6 +158,11 @@ models:
       - dbt_utils.equality:
           compare_model: ref('data_unpivot_bool_expected')
 
+  - name: test_unpivot_quote
+    data_tests:
+      - dbt_utils.equality:
+          compare_model: ref('data_unpivot_quote_expected')
+
   - name: test_star
     data_tests:
       - dbt_utils.equality:
@@ -184,6 +189,12 @@ models:
       - dbt_utils.equality:
           compare_model: ref('data_star_expected')
 
+  - name: test_star_unquote_aliases
+    data_tests:
+      - assert_equal:
+          actual: actual
+          expected: expected
+
   - name: test_star_no_columns
     columns: 
       - name: canary_column #If the no-columns state isn't hit, this table won't be queryable because there will be a missing comma
@@ -198,6 +209,12 @@ models:
       - assert_equal:
           actual: actual_all_columns_list
           expected: expected_all_columns
+      - assert_equal:
+          actual: actual_with_string_literal
+          expected: expected_with_string_literal
+      - assert_equal:
+          actual: actual_with_numeric_literal
+          expected: expected_with_numeric_literal
 
   - name: test_union
     data_tests:
@@ -234,7 +251,17 @@ models:
       - dbt_utils.equality:
           compare_model: ref('data_union_events_expected')
 
+  - name: test_deduplicate_nulls
+    data_tests:
+      - dbt_utils.equality:
+          compare_model: ref('data_deduplicate_nulls_expected')
+
   - name: test_deduplicate
+    data_tests:
+      - dbt_utils.equality:
+          compare_model: ref('data_deduplicate_expected')
+
+  - name: test_deduplicate_after_cte
     data_tests:
       - dbt_utils.equality:
           compare_model: ref('data_deduplicate_expected')

@@ -12,6 +12,8 @@ Remember: all PRs (apart from cosmetic fixes like typos) should be [associated w
 1. [Adding CHANGELOG Entry](#adding-changelog-entry)
 1. [Submitting a Pull Request](#submitting-a-pull-request)
 
+Enable greater collaboration by selecting ["Allow edits from maintainers"](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork#enabling-repository-maintainer-permissions-on-existing-pull-requests) which will allow commits on your PR branch.
+
 ## About this document
 
 There are many ways to contribute to the ongoing development of `dbt-utils`, such as by participating in discussions and issues. We encourage you to first read our higher-level document: ["Expectations for Open Source Contributors"](https://docs.getdbt.com/docs/contributing/oss-expectations).
@@ -51,9 +53,16 @@ There are some tools that will be helpful to you in developing locally. While th
 
 These are the tools used in `dbt-utils` development and testing:
 - [`make`](https://users.cs.duke.edu/~ola/courses/programming/Makefiles/Makefiles.html) to run multiple setup or test steps in combination. Don't worry too much, nobody _really_ understands how `make` works, and our Makefile aims to be super simple.
-- [CircleCI](https://circleci.com/) for automating tests and checks, once a PR is pushed to the `dbt-utils` repository
+- [GitHub Actions](https://docs.github.com/en/actions) for automating tests and checks, once a PR is pushed to the `dbt-utils` repository
 
 A deep understanding of these tools in not required to effectively contribute to `dbt-utils`, but we recommend checking out the attached documentation if you're interested in learning more about each one.
+
+### Installing dependencies
+
+Create a Python virtual environment containing the development dependencies with `make dev`:
+
+```shell
+make dev target=postgres
 
 ## Implementation guidelines
 
@@ -74,7 +83,7 @@ See here for details for running existing integration tests and adding new ones:
 
 ## Adding CHANGELOG Entry
 
-Unlike `dbt-core`, we edit the `CHANGELOG.md` directly.
+We use [automatically generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes) to generate `CHANGELOG` entries. **Note:** Do not edit the `CHANGELOG.md` directly. Your modifications will be lost.
 
 You don't need to worry about which `dbt-utils` version your change will go into. Just create the changelog entry at the top of CHANGELOG.md and open your PR against the `main` branch. All merged changes will be included in the next minor version of `dbt-utils`. The maintainers _may_ choose to "backport" specific changes in order to patch older minor versions. In that case, a maintainer will take care of that backport after merging your PR, before releasing the new version of `dbt-utils`.
 
@@ -82,6 +91,10 @@ You don't need to worry about which `dbt-utils` version your change will go into
 
 A `dbt-utils` maintainer will review your PR. They may suggest code revision for style or clarity, or request that you add unit or integration test(s). These are good things! We believe that, with a little bit of help, anyone can contribute high-quality code.
 
-Automated tests run via CircleCI. If you're a first-time contributor, all tests (including code checks and unit tests) will require a maintainer to approve. Changes in the `dbt-utils` repository trigger integration tests.
+Automated tests run via GitHub Actions. Changes in the `dbt-utils` repository trigger integration tests.
+
+**If you open your PR from a fork,** CI does not run automatically. The `check-run-approval` check fails with "does not have the label. No CI will be run." This is expected. CI runs with warehouse credentials, so a maintainer reads your changes first and then adds the `ci:approve-public-fork-ci` label to start the tests. If you push more commits, the label is removed and a maintainer needs to re-approve. See [Approving CI for fork PRs](.github/workflows/README.md#approving-ci-for-fork-prs) for details.
+
+**Note:** CI runs use the workflow file from `main`, not from your PR. If your PR edits `.github/workflows/ci.yml`, those edits are not exercised until after merge. See [.github/workflows/README.md](.github/workflows/README.md) for how to test them beforehand.
 
 Once all tests are passing and your PR has been approved, a `dbt-utils` maintainer will merge your changes into the active development branch. And that's it! Happy developing :tada:

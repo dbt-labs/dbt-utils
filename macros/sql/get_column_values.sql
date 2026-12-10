@@ -34,7 +34,7 @@
 
 
             select
-                {{ column }} as value
+                {{ column }} as {{ adapter.quote('value') }}
 
             from {{ target_relation }}
 

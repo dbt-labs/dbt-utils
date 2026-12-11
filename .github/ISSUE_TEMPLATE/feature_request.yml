@@ -42,7 +42,7 @@ body:
     id: contributing
     attributes:
       label: Are you interested in contributing this feature?
-      description: Let us know if you want to contribute the feature, and whether you would need a hand getting started.
+      description: Let us know if you want to contribute the feature, and whether you would need a hand getting started. See [CONTRIBUTING.md](https://github.com/dbt-labs/dbt-utils/blob/main/CONTRIBUTING.md) for additional support and guidance.
       options:
         - label: Yes.
         - label: Yes, but I will need assistance.

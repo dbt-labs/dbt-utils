@@ -1,0 +1,89 @@
+name: 🐞 Bug report
+description: Report a bug or an issue you've found with this package
+title: "[Bug] <title>"
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report! Your contributions help improve dbt-utils for the entire community.
+  - type: checkboxes
+    attributes:
+      label: Is this a new bug in dbt-utils?
+      description: Please search existing issues to see if this bug has already been reported.
+      options:
+        - label: I believe this is a new bug in dbt-utils
+          required: true
+        - label: I have searched the existing issues, and I could not find an existing issue for this bug
+          required: true
+  - type: textarea
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: In as much detail as possible, please provide steps to reproduce the issue. Sample data that triggers the issue, example model code, etc. are all very helpful here.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected results
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Actual results
+      description: A clear and concise description of what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Screenshots and log output
+      description: If applicable, add screenshots or log output to help explain your problem.
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: The contents of your `packages.yml` file
+      render: yaml
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Which database are you using dbt with?
+      multiple: true
+      options:
+        - postgres
+        - redshift
+        - bigquery
+        - snowflake
+        - databricks
+        - other (mention it in "Additional context")
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The output of `dbt --version`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here. For example, if you think you know which line of code is causing the issue.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Are you interested in contributing the fix?
+      description: Let us know if you want to contribute the fix, and whether you would need a hand getting started. See [CONTRIBUTING.md](https://github.com/dbt-labs/dbt-utils/blob/main/CONTRIBUTING.md) for additional support and guidance.
+      options:
+        - label: Yes.
+        - label: Yes, but I will need assistance.
+        - label: No.

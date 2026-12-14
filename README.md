@@ -1148,6 +1148,12 @@ vars:
   surrogate_key_treat_nulls_as_empty_strings: true #turn on legacy behaviour
 ```
 
+**Redshift SUPER columns:** Redshift returns NULL when casting a `SUPER` value to a string, so `SUPER` columns hash the same as NULL and distinct rows can get identical keys. Serialize `SUPER` columns before passing them in:
+
+```sql
+{{ dbt_utils.generate_surrogate_key(['id', 'json_serialize(super_col)']) }}
+```
+
 ### safe_add ([source](macros/sql/safe_add.sql))
 
 This macro implements a cross-database way to sum nullable fields using the fields specified.

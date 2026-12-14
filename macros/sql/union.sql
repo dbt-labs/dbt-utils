@@ -118,7 +118,7 @@
 
                 {%- endfor %}
 
-            from {{ relation }}
+            from {{ relation }} as dbt_utils_union_src__
 
             {% if where -%}
             where {{ where }}

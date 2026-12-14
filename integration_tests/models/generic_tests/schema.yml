@@ -164,6 +164,24 @@ seeds:
           exclude_columns:
             - col_c
 
+  - name: equality_quoted_a
+    data_tests:
+      # compare_columns whose names only resolve when quoted (#985)
+      - dbt_utils.equality:
+          compare_model: ref('equality_quoted_b')
+          compare_columns:
+            - Col_A
+            - Col_B
+          quote_columns: true
+      - dbt_utils.equality:
+          compare_model: ref('equality_quoted_b')
+          compare_columns:
+            - Col_A
+            - Col_C
+          quote_columns: true
+          error_if: "<1" #sneaky way to ensure that the test is returning failing rows
+          warn_if: "<0"
+
   - name: data_test_equality_floats_a
     data_tests:
       # test precision only

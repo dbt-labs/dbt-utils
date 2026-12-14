@@ -1,8 +1,12 @@
-{% test equality(model, compare_model, compare_columns=None, exclude_columns=None, precision = None) %}
-  {{ return(adapter.dispatch('test_equality', 'dbt_utils')(model, compare_model, compare_columns, exclude_columns, precision)) }}
+{% test equality(model, compare_model, compare_columns=None, exclude_columns=None, precision = None, quote_columns=false) %}
+  {{ return(adapter.dispatch('test_equality', 'dbt_utils')(model, compare_model, compare_columns, exclude_columns, precision, quote_columns)) }}
 {% endtest %}
 
-{% macro default__test_equality(model, compare_model, compare_columns=None, exclude_columns=None, precision = None) %}
+{% macro default__test_equality(model, compare_model, compare_columns=None, exclude_columns=None, precision = None, quote_columns=false) %}
+
+{%- if quote_columns not in [true, false] -%}
+    {{ exceptions.raise_compiler_error("`quote_columns` argument for the equality test must be one of [True, False] Got: '" ~ quote_columns ~ "'.") }}
+{%- endif -%}
 
 {%- if compare_columns and exclude_columns -%}
     {{ exceptions.raise_compiler_error("Both a compare and an ignore list were provided to the `equality` macro. Only one is allowed") }}
@@ -94,6 +98,12 @@
         {%- else -%} {# Compare columns provided #}
             {%- set compare_columns = compare_columns | map(attribute='quoted') %}
         {%- endif -%}
+    {%- elif quote_columns -%} {# Compare columns provided by name; quote them when asked #}
+        {%- set quoted_compare_columns = [] -%}
+        {%- for column in compare_columns -%}
+            {%- do quoted_compare_columns.append(adapter.quote(column)) -%}
+        {%- endfor -%}
+        {%- set compare_columns = quoted_compare_columns -%}
     {%- endif -%}
 
     {% set compare_cols_csv = compare_columns | join(', ') %}

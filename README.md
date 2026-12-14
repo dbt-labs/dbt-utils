@@ -157,7 +157,26 @@ models:
             compare_model: ref('other_table_name')
             exclude_columns:
               - third_column
+
+  # compare columns whose names must be quoted, such as lowercase quoted
+  # identifiers on Snowflake
+  - name: model_name_quoted_columns
+    tests:
+      - dbt_utils.equality:
+          arguments:
+            compare_model: ref('other_table_name')
+            compare_columns:
+              - first_column
+              - second_column
+            quote_columns: true
 ```
+
+**Args:**
+
+- `compare_columns` (optional): A list of columns to compare. Each name is used as written in the generated SQL unless `quote_columns` is `true`.
+- `exclude_columns` (optional): A list of columns to leave out of the comparison. Cannot be combined with `compare_columns`.
+- `precision` (optional): The number of decimal places to round numeric columns to before comparing.
+- `quote_columns` (optional, default=`false`): Quote each name in `compare_columns` with the adapter's quote character. Columns found automatically, or matched for `exclude_columns` and `precision`, are already quoted.
 
 ### expression_is_true ([source](macros/generic_tests/expression_is_true.sql))
 

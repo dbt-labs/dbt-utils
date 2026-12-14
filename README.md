@@ -47,6 +47,8 @@ Check [dbt Hub](https://hub.getdbt.com/dbt-labs/dbt_utils/latest/) for the lates
   - [safe\_add (source)](#safe_add-source)
   - [safe\_divide (source)](#safe_divide-source)
   - [safe\_subtract (source)](#safe_subtract-source)
+  - [nullcheck (source)](#nullcheck-source)
+  - [nullcheck_table (source)](#nullcheck_table-source)
   - [pivot (source)](#pivot-source)
   - [unpivot (source)](#unpivot-source)
   - [width\_bucket (source)](#width_bucket-source)
@@ -1182,6 +1184,28 @@ This macro implements a cross-database way to take the difference of nullable fi
 ```sql
 {{ dbt_utils.safe_subtract(['field_a', 'field_b', ...]) }}
 ```
+
+### nullcheck ([source](macros/sql/nullcheck.sql))
+
+Generates a select list from a list of dbt column objects. It converts empty strings to null and leaves other values, including whitespace and numbers, unchanged.
+
+```sql
+{% set relation = ref('orders') %}
+{% set cols = adapter.get_columns_in_relation(relation) %}
+
+select {{ dbt_utils.nullcheck(cols, quote_identifiers=true) }}
+from {{ relation }}
+```
+
+### nullcheck_table ([source](macros/sql/nullcheck_table.sql))
+
+Generates a complete select statement that applies `nullcheck` to every column of a table or view.
+
+```sql
+{{ dbt_utils.nullcheck_table(ref('orders'), quote_identifiers=true) }}
+```
+
+Both macros accept `quote_identifiers` (default `false`). Set it to `true` to quote column references and aliases using `adapter.quote()`, for example when a column is named `Customer Name` or `order`. Use the exact column names from the database because quoted names can be case-sensitive. With quoting disabled, existing calls keep their original behavior.
 
 ### pivot ([source](macros/sql/pivot.sql))
 

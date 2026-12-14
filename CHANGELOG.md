@@ -1,4 +1,7 @@
 # Unreleased
+
+* Add opt-in identifier quoting to `nullcheck` and `nullcheck_table` ([#388](https://github.com/dbt-labs/dbt-utils/issues/388)).
+
 **Full Changelog**: https://github.com/dbt-labs/dbt-utils/compare/1.4.2...main
 
 # dbt utils v1.4.2

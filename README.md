@@ -1252,7 +1252,7 @@ This macro pivots values from rows to columns.
 
 **Args:**
 
-- `column`: Column name, required
+- `column`: Column name, required. Used as-is, so quote in the argument if needed (see below).
 - `values`: List of row values to turn into columns, required
 - `alias`: Whether to create column aliases, default is True
 - `agg`: SQL aggregation function, default is sum
@@ -1261,8 +1261,14 @@ This macro pivots values from rows to columns.
 - `suffix`: Column alias postfix, default is blank
 - `then_value`: Value to use if comparison succeeds, default is 1
 - `else_value`: Value to use if comparison fails, default is 0
-- `quote_identifiers`: Whether to surround column aliases with double quotes, default is true
+- `quote_identifiers`: Whether to quote the generated column aliases, default is true. When false, aliases are slugified (for example `Light Blue` becomes `light_blue`). Does not affect `column`.
 - `distinct`: Whether to use `distinct` in the aggregation, default is false
+
+**Note:** To pivot on a column that needs quoting (for example mixed case or spaces), pass it quoted:
+
+```sql
+{{ dbt_utils.pivot(adapter.quote('Color'), dbt_utils.get_column_values(ref('orders'), adapter.quote('Color'))) }}
+```
 
 ### unpivot ([source](macros/sql/unpivot.sql))
 

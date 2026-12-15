@@ -28,6 +28,13 @@
 -- setup
 {%- do dbt_utils._is_relation(model, 'test_equality') -%}
 
+{#--
+    The relations might not exist yet during commands that compile tests without running them
+    (e.g. `dbt compile` or `dbt docs generate`), in which case their columns come back empty.
+    Only enforce column checks (and fail on a mismatch) for commands that execute the test.
+--#}
+{%- set enforce_columns = flags.WHICH in ['test', 'build'] -%}
+
 {# Ensure there are no extra columns in the compare_model vs model #}
 {%- if not compare_columns -%}
     {%- do dbt_utils._is_ephemeral(model, 'test_equality') -%}
@@ -63,7 +70,14 @@
     {%- endif -%}
 
     {% if compare_columns_set != compare_model_columns_set %}
-        {{ exceptions.raise_compiler_error(compare_model ~" has less columns than " ~ model ~ ", please ensure they have the same columns or use the `compare_columns` or `exclude_columns` arguments to subset them.") }}
+        {% if not enforce_columns %}
+            {{ return(dbt_utils._equality_placeholder()) }}
+        {% endif %}
+        {{ exceptions.raise_compiler_error(model ~ " and " ~ compare_model ~ " do not have the same columns (only in " ~ model ~ ": " ~ (compare_columns_set - compare_model_columns_set) | sort | join(', ') ~ "; only in " ~ compare_model ~ ": " ~ (compare_model_columns_set - compare_columns_set) | sort | join(', ') ~ "), please ensure they have the same columns or use the `compare_columns` or `exclude_columns` arguments to subset them.") }}
+    {% endif %}
+
+    {% if not enforce_columns and not compare_columns_set %}
+        {{ return(dbt_utils._equality_placeholder()) }}
     {% endif %}
 
 
@@ -104,6 +118,10 @@
     -#}
     {%- do dbt_utils._is_ephemeral(model, 'test_equality') -%}
     {%- set columns = adapter.get_columns_in_relation(model) -%}
+
+    {% if not enforce_columns and not columns %}
+        {{ return(dbt_utils._equality_placeholder()) }}
+    {% endif %}
 
     {% set columns_list = [] %}
     {%- for col in columns -%}
@@ -163,4 +181,9 @@ unioned as (
 
 select * from unioned
 
+{% endmacro %}
+
+{#-- Valid SQL that returns no rows, for when columns can't be determined because a relation hasn't been built --#}
+{% macro _equality_placeholder() %}
+    {{ return("select 1 as which_diff where 1 = 0") }}
 {% endmacro %}

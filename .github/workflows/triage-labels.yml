@@ -12,7 +12,7 @@
 
 name: Update Triage Label
 
-on: issue_comment
+on: issue_comment # zizmor: ignore[dangerous-triggers] only swaps labels; never checks out or runs code from the issue or comment
 
 defaults:
   run:
@@ -28,4 +28,3 @@ jobs:
     with:
       add_label: "triage"
       remove_label: "awaiting_response"
-    secrets: inherit

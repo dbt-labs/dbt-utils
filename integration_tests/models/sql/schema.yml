@@ -221,6 +221,11 @@ models:
       - dbt_utils.equality:
           compare_model: ref('data_union_expected')
 
+  - name: test_union_column_named_like_table
+    data_tests:
+      - dbt_utils.equality:
+          compare_model: ref('data_union_column_named_like_table')
+
   - name: test_union_where
     columns:
       - name: id

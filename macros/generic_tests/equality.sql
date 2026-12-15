@@ -28,6 +28,9 @@
 -- setup
 {%- do dbt_utils._is_relation(model, 'test_equality') -%}
 
+{#-- Relations may not be built yet for commands that only compile tests (e.g. `dbt compile`, `dbt docs generate`) --#}
+{%- set enforce_columns = flags.WHICH in ['test', 'build'] -%}
+
 {# Ensure there are no extra columns in the compare_model vs model #}
 {%- if not compare_columns -%}
     {%- do dbt_utils._is_ephemeral(model, 'test_equality') -%}
@@ -62,7 +65,7 @@
         {%- set compare_model_columns_set = set(compare_model_columns | map(attribute='quoted') | map("lower")) %}
     {%- endif -%}
 
-    {% if compare_columns_set != compare_model_columns_set %}
+    {% if enforce_columns and compare_columns_set != compare_model_columns_set %}
         {{ exceptions.raise_compiler_error(compare_model ~" has less columns than " ~ model ~ ", please ensure they have the same columns or use the `compare_columns` or `exclude_columns` arguments to subset them.") }}
     {% endif %}
 

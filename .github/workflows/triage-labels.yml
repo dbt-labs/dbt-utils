@@ -12,7 +12,7 @@
 
 name: Update Triage Label
 
-on: issue_comment # zizmor: ignore[dangerous-triggers] only calls a reusable workflow that swaps labels; no checkout
+on: issue_comment
 
 defaults:
   run:

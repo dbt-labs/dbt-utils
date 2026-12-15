@@ -1,0 +1,10 @@
+# zizmor configuration: https://docs.zizmor.sh/configuration/
+rules:
+  dangerous-triggers:
+    ignore:
+      # Fork PRs are gated by the `ci:approve-public-fork-ci` label check in the
+      # `check-run-approval` job before `run-tests` executes.
+      - ci.yml:16
+      # Only calls a pinned reusable workflow that swaps labels; no checkout of
+      # comment-controlled content.
+      - triage-labels.yml:15

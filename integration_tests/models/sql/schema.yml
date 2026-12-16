@@ -80,6 +80,14 @@ models:
               values:
                 - '5'
 
+  - name: test_get_column_values_order_by_value
+    columns:
+      - name: field
+        data_tests:
+          - accepted_values:
+              values:
+                - 'g'
+
   - name: test_get_column_values_where
     data_tests:
       - dbt_utils.equality:

@@ -34,7 +34,7 @@
 
 
             select
-                {{ column }} as value
+                {{ column }}
 
             from {{ target_relation }}
 

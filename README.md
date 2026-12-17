@@ -47,9 +47,14 @@ Check [dbt Hub](https://hub.getdbt.com/dbt-labs/dbt_utils/latest/) for the lates
   - [safe\_add (source)](#safe_add-source)
   - [safe\_divide (source)](#safe_divide-source)
   - [safe\_subtract (source)](#safe_subtract-source)
+  - [nullcheck (source)](#nullcheck-source)
+  - [nullcheck\_table (source)](#nullcheck_table-source)
   - [pivot (source)](#pivot-source)
   - [unpivot (source)](#unpivot-source)
   - [width\_bucket (source)](#width_bucket-source)
+  - [get\_tables\_by\_pattern\_sql (source)](#get_tables_by_pattern_sql-source)
+  - [get\_tables\_by\_prefix\_sql (source)](#get_tables_by_prefix_sql-source)
+  - [get\_table\_types\_sql (source)](#get_table_types_sql-source)
 - [Web macros](#web-macros)
   - [get\_url\_parameter (source)](#get_url_parameter-source)
   - [get\_url\_host (source)](#get_url_host-source)
@@ -927,6 +932,8 @@ This macro returns the sql required to build a date spine. The spine will includ
 }}
 ```
 
+Internally, `date_spine` calls the helper macro `get_intervals_between(start_date, end_date, datepart)` to work out how many rows to generate. This helper runs a query that returns the number of `datepart` intervals between `start_date` and `end_date` (using `dbt.datediff`), and returns `1` if the query returns no result. It is dispatched, so it can be overridden for an adapter if needed.
+
 ### deduplicate ([source](macros/sql/deduplicate.sql))
 
 This macro returns the sql required to remove duplicate rows from a model, source, or CTE.
@@ -1122,6 +1129,8 @@ This macro implements a cross-database mechanism to generate an arbitrarily long
 {{ dbt_utils.generate_series(upper_bound=1000) }}
 ```
 
+Internally, `generate_series` calls the helper macro `get_powers_of_two(upper_bound)`, which returns the smallest positive integer `n` such that `2^n` is greater than or equal to `upper_bound`. The series is built by cross joining `n` two-row CTEs, then filtering to `generated_number <= upper_bound`. `get_powers_of_two` raises a compilation error if `upper_bound` is not positive.
+
 ### generate_surrogate_key ([source](macros/sql/generate_surrogate_key.sql))
 
 This macro implements a cross-database way to generate a hashed surrogate key using the fields specified.
@@ -1181,6 +1190,37 @@ This macro implements a cross-database way to take the difference of nullable fi
 
 ```sql
 {{ dbt_utils.safe_subtract(['field_a', 'field_b', ...]) }}
+```
+
+### nullcheck ([source](macros/sql/nullcheck.sql))
+
+This macro generates a select list from a list of [Columns](https://docs.getdbt.com/reference/dbt-classes#column). String columns are wrapped in `nullif(column, '')`, so empty strings are converted to `null`. All other columns are selected as they are.
+
+**Args:**
+
+- `cols` (required): a list of [Column](https://docs.getdbt.com/reference/dbt-classes#column) objects, e.g. the result of `adapter.get_columns_in_relation`
+
+**Usage:**
+
+```sql
+{% set cols = adapter.get_columns_in_relation(ref('my_model')) %}
+
+select {{ dbt_utils.nullcheck(cols) }}
+from {{ ref('my_model') }}
+```
+
+### nullcheck_table ([source](macros/sql/nullcheck_table.sql))
+
+This macro returns the sql required to select every column from a relation, with empty strings in string columns converted to `null`. It applies [`nullcheck`](#nullcheck-source) to all of the columns in the relation.
+
+**Args:**
+
+- `relation` (required): a [Relation](https://docs.getdbt.com/reference/dbt-classes#relation) (a `ref` or `source`). Ephemeral models are not supported.
+
+**Usage:**
+
+```sql
+{{ dbt_utils.nullcheck_table(ref('my_model')) }}
 ```
 
 ### pivot ([source](macros/sql/pivot.sql))
@@ -1338,6 +1378,68 @@ When an expression falls outside the range, the function returns:
 
 ```sql
 {{ dbt_utils.width_bucket(expr, min_value, max_value, num_buckets) }}
+```
+
+### get_tables_by_pattern_sql ([source](macros/sql/get_tables_by_pattern_sql.sql))
+
+This macro returns the sql that [`get_relations_by_pattern`](#get_relations_by_pattern-source) runs to find tables and views that match a given schema- or table-name pattern. The query returns one row per match, with the columns `table_schema`, `table_name` and `table_type` (see [`get_table_types_sql`](#get_table_types_sql-source)).
+
+Use it when you need the query itself rather than a list of Relations, for example to join it to other metadata or run it yourself.
+
+**Args:**
+
+- `schema_pattern` (required): The schema pattern to inspect for relations.
+- `table_pattern` (required): The name of the table/view (case insensitive).
+- `exclude` (optional, default=`''`): Exclude any relations that match this table pattern.
+- `database` (optional, default = `target.database`): The database to inspect
+for relations.
+
+On BigQuery, if `schema_pattern` contains `%`, this macro runs a query against `INFORMATION_SCHEMA.SCHEMATA` to find the matching schemas. On Redshift, the query also includes external tables from `svv_external_tables`.
+
+**Usage:**
+
+```sql
+{% set sql %}
+    {{ dbt_utils.get_tables_by_pattern_sql('schema_pattern%', 'table_pattern%', '%deprecated') }}
+{% endset %}
+
+{% set results = run_query(sql) %}
+```
+
+### get_tables_by_prefix_sql ([source](macros/sql/get_tables_by_prefix_sql.sql))
+
+This macro returns the sql that [`get_relations_by_prefix`](#get_relations_by_prefix-source) runs to find tables and views that match a given prefix. It calls [`get_tables_by_pattern_sql`](#get_tables_by_pattern_sql-source) with `table_pattern` set to `prefix ~ '%'`.
+
+**Args:**
+
+- `schema` (required): The schema to inspect for relations.
+- `prefix` (required): The prefix of the table/view (case insensitive)
+- `exclude` (optional, default=`''`): Exclude any relations that match this pattern.
+- `database` (optional, default = `target.database`): The database to inspect
+for relations.
+
+**Usage:**
+
+```sql
+{{ dbt_utils.get_tables_by_prefix_sql('my_schema', 'my_prefix', '%deprecated') }}
+```
+
+### get_table_types_sql ([source](macros/sql/get_table_types_sql.sql))
+
+This macro returns a `case` expression, aliased as `table_type`, that maps the `table_type` column of `information_schema.tables` to the relation types used by dbt. It is used by [`get_tables_by_pattern_sql`](#get_tables_by_pattern_sql-source).
+
+By default, `BASE TABLE` maps to `table`, `EXTERNAL TABLE` to `external` and `MATERIALIZED VIEW` to `materializedview`. Any other value is lowercased (e.g. `VIEW` becomes `view`). Postgres and Databricks have their own implementations: Postgres maps `FOREIGN` (instead of `EXTERNAL TABLE`) to `external`, and Databricks maps both `MANAGED` and `BASE TABLE` to `table` (with no special mapping for `EXTERNAL TABLE`).
+
+The macro takes no arguments. It is dispatched, so you can override it for your adapter if its `information_schema` uses different table types.
+
+**Usage:**
+
+```sql
+select
+    table_schema,
+    table_name,
+    {{ dbt_utils.get_table_types_sql() }}
+from information_schema.tables
 ```
 
 ## Web macros

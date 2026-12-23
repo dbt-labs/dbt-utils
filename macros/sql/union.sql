@@ -100,7 +100,7 @@
             select
 
                 {%- if source_column_name is not none %}
-                cast({{ dbt.string_literal(relation.render()) }} as {{ dbt.type_string() }}) as {{ source_column_name }},
+                cast({{ dbt.string_literal(dbt.escape_single_quotes(relation.render())) }} as {{ dbt.type_string() }}) as {{ source_column_name }},
                 {%- endif %}
 
                 /* No columns from any of the relations.

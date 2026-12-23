@@ -8,11 +8,9 @@
     {{ exceptions.raise_compiler_error("Both a compare and an ignore list were provided to the `equality` macro. Only one is allowed") }}
 {%- endif -%}
 
+{#-- One failing row per row missing from either side --#}
 {% set set_diff %}
-    count(*) + coalesce(abs(
-        sum(case when which_diff = 'a_minus_b' then 1 else 0 end) -
-        sum(case when which_diff = 'b_minus_a' then 1 else 0 end)
-    ), 0)
+    count(*)
 {% endset %}
 
 {#-- Needs to be set at parse time, before we return '' below --#}

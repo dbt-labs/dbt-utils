@@ -5,17 +5,20 @@
 {% macro default__test_not_accepted_values(model, column_name, values, quote=True) %}
 with all_values as (
 
-    select distinct
-        {{ column_name }} as value_field
+    select
+        {{ column_name }} as value_field,
+        count(*) as n_records
 
     from {{ model }}
+    group by {{ column_name }}
 
 ),
 
 validation_errors as (
 
     select
-        value_field
+        value_field,
+        n_records
 
     from all_values
     where value_field in (

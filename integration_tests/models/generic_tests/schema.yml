@@ -55,6 +55,12 @@ seeds:
         data_tests:
           - dbt_utils.not_accepted_values:
               values: ['Madrid', 'Berlin']
+          - dbt_utils.not_accepted_values:
+              values: ['Barcelona']
+              config:
+                fail_calc: "sum(n_records)"
+                error_if: "!=2"
+                warn_if: "<0"
 
   - name: data_test_relationships_where_table_2
     columns:

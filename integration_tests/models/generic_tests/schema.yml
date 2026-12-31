@@ -283,11 +283,22 @@ models:
       - dbt_utils.equal_rowcount:
           compare_model: ref('test_equal_rowcount')
           group_by_columns: ['field']
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('test_equal_rowcount_empty_a')
+          error_if: "!=3"
+          warn_if: "<0"
 
   - name: test_equal_rowcount_empty_a
     data_tests:
       - dbt_utils.equal_rowcount:
           compare_model: ref('test_equal_rowcount_empty_b')
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('test_equal_rowcount_empty_b')
+          group_by_columns: ['field']
+      - dbt_utils.equal_rowcount:
+          compare_model: ref('test_equal_rowcount')
+          error_if: "!=3"
+          warn_if: "<0"
   - name: test_equal_rowcount_groups
     data_tests:
       - dbt_utils.equal_rowcount:

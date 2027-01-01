@@ -15,8 +15,8 @@
     {%- if execute -%}
 
         {% set r = load_result('get_query_result').table.columns[0].values() %}
-        {% if r | length == 0 %}
-            {{ log("Query `" ~ query ~ "` returned no rows. Using the default value: " ~ default) }}
+        {% if r | length == 0 or r[0] is none %}
+            {{ log("Query `" ~ query ~ "` returned no rows or a null value. Using the default value: " ~ default) }}
             {% set sql_result = default %}
         {% else %}
             {% set sql_result = r[0] %}

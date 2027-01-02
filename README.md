@@ -239,7 +239,7 @@ models:
 
 This test supports the `group_by_columns` parameter; see [Grouping in tests](#grouping-in-tests) for details.
 
-The macro accepts an optional argument ignore_time_component , when set to true will ignore time part in timestamp. The default is `false`.
+The macro accepts an optional argument, `ignore_time_component`, which ignores the time component of the timestamp when set to `true`. The default is `false`.
 
 ```yaml
 version: 2
